@@ -6,7 +6,7 @@
 
 This repository is a **wrapper / product shell** around PhotoCraft. It does **not** claim ownership of PhotoCraft. Upstream PhotoCraft remains copyright its authors and contributors ([storytold/photocraft](https://github.com/storytold/photocraft)), typically under MIT / Apache-2.0. SimplePhoto adds the Chrome extension packaging, branding chrome, patches workflow, and build scripts described below.
 
-The current extension version is **0.1.14** (`extension/manifest.json`).
+The current extension version is **0.1.15** (`extension/manifest.json`).
 
 ## Screenshots
 

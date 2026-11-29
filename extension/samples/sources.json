@@ -1,10 +1,10 @@
 {
   "canvas": [
-    720,
-    1080
+    1080,
+    1440
   ],
   "thumb": [
-    240,
+    270,
     360
   ],
   "jpeg_quality": 85,
@@ -22,11 +22,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/2/21/Matterhorn_sunset_2016_%28Unsplash%29.jpg",
       "paper": [
         128,
-        104,
+        105,
         114
       ],
-      "psd_bytes": 218522,
-      "thumb_bytes": 14590
+      "psd_bytes": 409153,
+      "thumb_bytes": 16387
     },
     {
       "id": "canyon-sunrise",
@@ -43,8 +43,8 @@
         104,
         107
       ],
-      "psd_bytes": 441639,
-      "thumb_bytes": 22525
+      "psd_bytes": 870225,
+      "thumb_bytes": 25731
     },
     {
       "id": "moraine-lake",
@@ -57,12 +57,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3ALake_Moraine-Banff_National_Park.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Lake_Moraine-Banff_National_Park.jpg",
       "paper": [
-        115,
-        138,
+        113,
+        137,
         137
       ],
-      "psd_bytes": 328448,
-      "thumb_bytes": 18920
+      "psd_bytes": 602528,
+      "thumb_bytes": 20787
     },
     {
       "id": "desert-dunes",
@@ -79,8 +79,8 @@
         136,
         144
       ],
-      "psd_bytes": 281492,
-      "thumb_bytes": 15771
+      "psd_bytes": 534498,
+      "thumb_bytes": 17694
     },
     {
       "id": "milky-way",
@@ -94,11 +94,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/6/60/Night_Sky_-_Boney_Mountain_%26_Milky_Way_%2811074300594%29.jpg",
       "paper": [
         116,
-        111,
-        118
+        110,
+        117
       ],
-      "psd_bytes": 326547,
-      "thumb_bytes": 12741
+      "psd_bytes": 665650,
+      "thumb_bytes": 14231
     },
     {
       "id": "turquoise-beach",
@@ -112,11 +112,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Malapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg",
       "paper": [
         123,
-        162,
-        176
+        161,
+        175
       ],
-      "psd_bytes": 263649,
-      "thumb_bytes": 14280
+      "psd_bytes": 516797,
+      "thumb_bytes": 16344
     },
     {
       "id": "redwood-grove",
@@ -130,11 +130,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/0/04/Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_1.jpg",
       "paper": [
         80,
-        80,
-        68
+        79,
+        67
       ],
-      "psd_bytes": 551700,
-      "thumb_bytes": 29791
+      "psd_bytes": 1043062,
+      "thumb_bytes": 32922
     },
     {
       "id": "seljalandsfoss",
@@ -147,12 +147,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3ASeljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/8/84/Seljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg",
       "paper": [
-        118,
-        126,
-        132
+        122,
+        130,
+        135
       ],
-      "psd_bytes": 229785,
-      "thumb_bytes": 14419
+      "psd_bytes": 454684,
+      "thumb_bytes": 15831
     },
     {
       "id": "rice-terraces",
@@ -165,12 +165,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3AHani_Rice_Terraces_%2853696485640%29.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/5/56/Hani_Rice_Terraces_%2853696485640%29.jpg",
       "paper": [
-        99,
-        117,
-        64
+        95,
+        113,
+        57
       ],
-      "psd_bytes": 487242,
-      "thumb_bytes": 22689
+      "psd_bytes": 1018787,
+      "thumb_bytes": 26778
     },
     {
       "id": "cherry-bay",
@@ -183,12 +183,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3AMiyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/9/94/Miyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg",
       "paper": [
-        122,
+        123,
         136,
         152
       ],
-      "psd_bytes": 556815,
-      "thumb_bytes": 24019
+      "psd_bytes": 1193286,
+      "thumb_bytes": 27161
     },
     {
       "id": "antelope-canyon",
@@ -201,12 +201,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3AUSA_Antelope-Canyon.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/b/b5/USA_Antelope-Canyon.jpg",
       "paper": [
-        159,
+        160,
         96,
-        61
+        59
       ],
-      "psd_bytes": 241163,
-      "thumb_bytes": 15390
+      "psd_bytes": 474334,
+      "thumb_bytes": 17185
     },
     {
       "id": "torres-del-paine",
@@ -219,12 +219,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3ALake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Lake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg",
       "paper": [
-        135,
+        134,
         142,
         145
       ],
-      "psd_bytes": 373988,
-      "thumb_bytes": 21143
+      "psd_bytes": 747686,
+      "thumb_bytes": 24019
     },
     {
       "id": "kirkjufell",
@@ -237,12 +237,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3AKirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Kirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg",
       "paper": [
-        127,
+        128,
         122,
         116
       ],
-      "psd_bytes": 381048,
-      "thumb_bytes": 19641
+      "psd_bytes": 590372,
+      "thumb_bytes": 21152
     },
     {
       "id": "zhangjiajie",
@@ -256,11 +256,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/4/47/Zhangjiajie_National_Forest_Park.jpg",
       "paper": [
         113,
-        131,
+        132,
         140
       ],
-      "psd_bytes": 320480,
-      "thumb_bytes": 17063
+      "psd_bytes": 638151,
+      "thumb_bytes": 19257
     },
     {
       "id": "plitvice-lakes",
@@ -273,12 +273,12 @@
       "source": "https://commons.wikimedia.org/wiki/File%3ACroatia_-_Plitvice_Lakes_National_Park.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Croatia_-_Plitvice_Lakes_National_Park.jpg",
       "paper": [
+        124,
         126,
-        128,
-        120
+        119
       ],
-      "psd_bytes": 616142,
-      "thumb_bytes": 29882
+      "psd_bytes": 1098233,
+      "thumb_bytes": 32028
     },
     {
       "id": "yosemite-meadow",
@@ -292,11 +292,11 @@
       "media": "https://upload.wikimedia.org/wikipedia/commons/9/91/Yosemite_meadows_2004-09-04.jpg",
       "paper": [
         114,
-        118,
-        106
+        117,
+        105
       ],
-      "psd_bytes": 541070,
-      "thumb_bytes": 28091
+      "psd_bytes": 1001030,
+      "thumb_bytes": 31780
     },
     {
       "id": "autumn-forest",
@@ -309,30 +309,30 @@
       "source": "https://commons.wikimedia.org/wiki/File%3AAutumn_forest_in_Nasu_%2852509047792%29.jpg",
       "media": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Autumn_forest_in_Nasu_%2852509047792%29.jpg",
       "paper": [
-        146,
-        105,
-        75
+        145,
+        104,
+        73
       ],
-      "psd_bytes": 859788,
-      "thumb_bytes": 38781
+      "psd_bytes": 1651271,
+      "thumb_bytes": 42228
     },
     {
       "id": "aurora-night",
       "name": "Aurora",
       "name_zh": "极光",
-      "author": "Alshemal Norway",
-      "license": "CC BY 4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "commons_title": "File:Aurora borealis substorm at Brosmetinden Kvaløya Tromsø by Alshemal Norway (September 2025).jpg",
-      "source": "https://commons.wikimedia.org/wiki/File%3AAurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg",
-      "media": "https://upload.wikimedia.org/wikipedia/commons/1/17/Aurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg",
+      "author": "Primmer, Rich and Rose, U.S. Fish and Wildlife Service",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:Green lights on sky at night northern lights.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AGreen_lights_on_sky_at_night_northern_lights.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/3/31/Green_lights_on_sky_at_night_northern_lights.jpg",
       "paper": [
-        72,
-        81,
-        80
+        46,
+        51,
+        48
       ],
-      "psd_bytes": 428035,
-      "thumb_bytes": 15909
+      "psd_bytes": 280666,
+      "thumb_bytes": 7267
     },
     {
       "id": "lavender-fields",
@@ -347,28 +347,10 @@
       "paper": [
         157,
         160,
-        170
+        171
       ],
-      "psd_bytes": 446227,
-      "thumb_bytes": 20302
-    },
-    {
-      "id": "ha-long-bay",
-      "name": "Ha Long Bay",
-      "name_zh": "下龙湾",
-      "author": "Jakub Hałun",
-      "license": "CC BY 4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "commons_title": "File:View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File%3AView_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg",
-      "media": "https://upload.wikimedia.org/wikipedia/commons/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg",
-      "paper": [
-        147,
-        155,
-        156
-      ],
-      "psd_bytes": 410048,
-      "thumb_bytes": 18439
+      "psd_bytes": 857971,
+      "thumb_bytes": 22102
     }
   ]
 }

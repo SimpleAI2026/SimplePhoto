@@ -2,7 +2,7 @@ Third-party notices for SimplePhoto
 ==================================
 
 The Home-screen sample photographs in `extension/samples/` are landscape /
-wallpaper photos from Wikimedia Commons, cover-cropped to 720 × 1080 and
+wallpaper photos from Wikimedia Commons, cover-cropped to 1080 × 1440 and
 packaged as layered PSD documents with JPEG thumbnails. Pinterest content
 is not included.
 
@@ -147,12 +147,12 @@ and public-domain photographs.
     License URI: https://creativecommons.org/licenses/by/2.0/
 
   aurora-night.psd / aurora-night.jpg
-    Title  : Aurora borealis substorm at Brosmetinden Kvaløya Tromsø by Alshemal Norway (September 2025).jpg
-    Author : Alshemal Norway
-    Source : https://commons.wikimedia.org/wiki/File%3AAurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg
-    Media  : https://upload.wikimedia.org/wikipedia/commons/1/17/Aurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg
-    License: CC BY 4.0
-    License URI: https://creativecommons.org/licenses/by/4.0/
+    Title  : Green lights on sky at night northern lights.jpg
+    Author : Primmer, Rich and Rose, U.S. Fish and Wildlife Service
+    Source : https://commons.wikimedia.org/wiki/File%3AGreen_lights_on_sky_at_night_northern_lights.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/3/31/Green_lights_on_sky_at_night_northern_lights.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
   lavender-fields.psd / lavender-fields.jpg
     Title  : Lavender field at the foot of the Alps, Provence, France (51695209778).jpg
@@ -161,12 +161,4 @@ and public-domain photographs.
     Media  : https://upload.wikimedia.org/wikipedia/commons/8/81/Lavender_field_at_the_foot_of_the_Alps%2C_Provence%2C_France_%2851695209778%29.jpg
     License: CC BY 2.0
     License URI: https://creativecommons.org/licenses/by/2.0/
-
-  ha-long-bay.psd / ha-long-bay.jpg
-    Title  : View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg
-    Author : Jakub Hałun
-    Source : https://commons.wikimedia.org/wiki/File%3AView_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg
-    Media  : https://upload.wikimedia.org/wikipedia/commons/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg
-    License: CC BY 4.0
-    License URI: https://creativecommons.org/licenses/by/4.0/
 
