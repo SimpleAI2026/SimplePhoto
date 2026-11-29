@@ -1,47 +1,135 @@
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
-index 020b4ec57..693b27ea4 100644
+index 020b4ec57..cd066a0e1 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
 +++ b/crates/ui-egui/src/panels/title_bar.rs
-@@ -12,6 +12,14 @@ use super::{PhotocraftApp, brand};
+@@ -1,17 +1,37 @@
++use craft::i18n::Words;
++use craft::keymap::CommandRef;
++use craft::menu::{Node, ThemeLabels};
+ use craft::ui::contract::Show as _;
+ use craft::ui::shell::{Title, TitleBar};
+ 
+ use super::{PhotocraftApp, brand};
+ 
++/// Width of the Appearance combo; long enough for "Sync with System" and typical theme names.
++const APPEARANCE_COMBO_W: f32 = 148.0;
++/// Width of the Language combo (same as the original title-bar picker).
++const LANGUAGE_COMBO_W: f32 = 94.0;
++
+ // ----------------------------------------------------------------------------- title bar
+ 
+-/// The app's top bar, in the shell's title slot: brand mark, menus and the document title. Nothing else sits at its
+-/// far end, as in the reference application: the workspace switcher, command search and appearance mode live in
+-/// Window › Workspace, Edit › Search and Window › Appearance (#13577).
++/// The app's top bar, in the shell's title slot: brand mark, menus and the document title.
+ /// The framework `TitleBar` follows the window's frame: with the app's own frame (Windows and Linux) it is also the
  /// window's title bar and the caption buttons take its ends; with the system's frame it shows the content and no title.
++///
++/// SimplePhoto: the web/extension build has no macOS app menu, so Language and Appearance sit in the
++/// title bar's trailing slot. Production keeps Language in the macOS app menu and Appearance in
++/// Window › Appearance.
  pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let title = title_text(app);
-+    // SimplePhoto: the web/extension build has no macOS Language menu, so the picker sits in the
-+    // title bar's trailing slot. Production Language stays in the macOS app menu only.
-+    let show_lang = app.services.native_menu.is_none();
++    let show_trailing = app.services.native_menu.is_none();
 +    let lang = app.session.prefs().interface.language.clone();
 +    let mut lang_pairs: Vec<(String, String)> = vec![("auto".into(), tl!("Auto").to_string())];
 +    lang_pairs.extend(crate::i18n::Lang::for_picker().into_iter().map(|l| (l.code().to_string(), l.name().to_string())));
 +    let current_lang = lang_pairs.iter().find(|(code, _)| *code == lang).map(|(_, name)| name.clone()).unwrap_or_else(|| lang.clone());
++    let appearance_labels = appearance_labels();
++    let appearance_nodes = crate::prefs_ui::theme_menu(app).items(&appearance_labels);
++    let current_appearance = appearance_choice_label(&appearance_nodes).unwrap_or_else(|| appearance_labels.theme.as_str().to_string());
 +    let mut picked_lang: Option<String> = None;
++    let mut picked_theme: Option<CommandRef> = None;
      let out = TitleBar::new().show_titled(
          ui,
          Title::new(title),
-@@ -22,8 +30,26 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -22,14 +42,88 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                  crate::menus::menu_bar(app, ui);
              }
          },
 -        |_, _| {},
 +        |ui, _| {
-+            if !show_lang {
++            if !show_trailing {
 +                return;
 +            }
-+            let text = current_lang.clone();
-+            egui::ComboBox::from_id_salt("titlebar-language")
-+                .selected_text(text)
-+                .width(94.0)
-+                .show_ui(ui, |ui| {
-+                    for (code, name) in &lang_pairs {
-+                        if ui.selectable_label(*code == lang, name).clicked() {
-+                            picked_lang = Some(code.clone());
-+                        }
++            // The title-bar end region top-aligns children when a members' line is present, so a
++            // raw ComboBox sits high on the bar. A row as tall as the slot centres both pickers.
++            let height = trailing_row_height(ui);
++            let gap = ui.spacing().item_spacing.x;
++            ui.allocate_ui_with_layout(
++                egui::vec2(APPEARANCE_COMBO_W + LANGUAGE_COMBO_W + gap, height),
++                egui::Layout::left_to_right(egui::Align::Center),
++                |ui| {
++                    ui.set_min_height(height);
++                    ui.set_max_height(height);
++                    if height.is_finite() && height > 8.0 {
++                        let tight = (height - 6.0).clamp(16.0, ui.spacing().interact_size.y);
++                        ui.spacing_mut().interact_size.y = tight;
 +                    }
-+                });
++                    let appear_text = current_appearance.clone();
++                    egui::ComboBox::from_id_salt("titlebar-appearance").selected_text(appear_text).width(APPEARANCE_COMBO_W).show_ui(ui, |ui| {
++                        for node in &appearance_nodes {
++                            match node {
++                                Node::Separator => {
++                                    ui.separator();
++                                }
++                                Node::Item(item) => {
++                                    let on = item.kind.checked() == Some(true);
++                                    if ui.selectable_label(on, &item.label).clicked() {
++                                        picked_theme = Some(item.command.clone());
++                                    }
++                                }
++                                _ => {}
++                            }
++                        }
++                    });
++                    let lang_text = current_lang.clone();
++                    egui::ComboBox::from_id_salt("titlebar-language").selected_text(lang_text).width(LANGUAGE_COMBO_W).show_ui(ui, |ui| {
++                        for (code, name) in &lang_pairs {
++                            if ui.selectable_label(*code == lang, name).clicked() {
++                                picked_lang = Some(code.clone());
++                            }
++                        }
++                    });
++                },
++            );
 +        },
      );
++    // Appearance rows run the same `app.theme` command as Window › Appearance.
++    if let Some(cmd) = picked_theme {
++        let _ = crate::menus::invoke(app, ui.ctx(), &cmd.id, cmd.params);
++    }
 +    if let Some(code) = picked_lang {
 +        let _ = app.run("prefs.set", serde_json::json!({"values": {"interface.language": code}}));
 +    }
      // The bar never closes the window: File › Exit asks about unsaved work first.
      if out.close_requested {
          let _ = crate::menus::invoke(app, ui.ctx(), "file.exit", serde_json::json!({}));
+     }
+ }
+ 
++/// The ThemeLabels the Window › Appearance menu uses, in the current UI language.
++fn appearance_labels() -> std::sync::Arc<ThemeLabels> {
++    let lang = crate::i18n::current();
++    let i18n = crate::i18n::framework_i18n();
++    let words = Words::from_i18n(i18n.clone(), i18n.from_code(lang.code()).unwrap_or_else(|| i18n.system_lang()));
++    words.set::<ThemeLabels>()
++}
++
++/// The checked Appearance row's label (Sync with System, or the current theme).
++fn appearance_choice_label(nodes: &[Node]) -> Option<String> {
++    nodes.iter().find_map(|node| match node {
++        Node::Item(item) if item.kind.checked() == Some(true) => Some(item.label.clone()),
++        _ => None,
++    })
++}
++
++/// Height of the title-bar end slot, or the combo's interact size during an unbounded measure pass.
++fn trailing_row_height(ui: &egui::Ui) -> f32 {
++    let height = ui.max_rect().height();
++    if height.is_finite() && (18.0..=128.0).contains(&height) { height } else { ui.spacing().interact_size.y }
++}
++
+ /// The title the bar shows: the active document's name with a dot when it has unsaved changes, or the app name with
+ /// no document open. With Preferences › Interface › Show File Name In Title off, the file name drops out and the app
+ /// name (and the dot) remains, since the tabs already name the file (#5037).

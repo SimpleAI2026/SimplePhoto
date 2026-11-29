@@ -181,7 +181,7 @@ new file mode 100644
 index 0000000..e318819
 --- /dev/null
 +++ b/crates/ui-egui/src/home_samples.rs
-@@ -0,0 +1,398 @@
+@@ -0,0 +1,397 @@
 +//! Bundled Home-screen sample documents: the start screen's first card opens a file, the rest
 +//! fetch a same-origin sample PSD and open it through the web shell's inbox.
 +//!

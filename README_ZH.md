@@ -6,7 +6,7 @@
 
 本仓库是 PhotoCraft 的**包装层 / 产品壳**，**不主张**拥有 PhotoCraft。上游 PhotoCraft 仍归其作者与贡献者所有（[storytold/photocraft](https://github.com/storytold/photocraft)），通常采用 MIT / Apache-2.0。SimplePhoto 提供 Chrome 扩展打包、品牌壳、patch 工作流与构建脚本（见下文）。
 
-当前扩展版本为 **0.1.12**（`extension/manifest.json`）。
+当前扩展版本为 **0.1.13**（`extension/manifest.json`）。
 
 ## 截图
 
