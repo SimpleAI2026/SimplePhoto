@@ -1,6 +1,6 @@
 # Extension vs static web host
 
-Pinned PhotoCraft: `e052eabf4be74612725400955d184f85d208c0f0`
+Pinned PhotoCraft: `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`
 
 | 能力 | 静态 https / localhost | Chrome extension page (v0) |
 |---|---|---|

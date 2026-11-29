@@ -6,7 +6,7 @@ PC="$ROOT/thirdparty/photocraft"
 APP_SRC="$PC/apps/photocraft-web"
 DIST="$PC/dist/web"
 DEST="$ROOT/extension/editor"
-PIN_EXPECTED="e052eabf4be74612725400955d184f85d208c0f0"
+PIN_EXPECTED="e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c"
 
 cd "$PC"
 HEAD="$(git rev-parse HEAD)"

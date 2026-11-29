@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PIN="e052eabf4be74612725400955d184f85d208c0f0"
+PIN="e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c"
 cd "$ROOT"
 git submodule update --init --recursive
 git -C thirdparty/photocraft fetch origin
