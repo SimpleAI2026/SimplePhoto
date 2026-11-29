@@ -211,7 +211,7 @@ def page_html(*, lang_meta: dict, chrome: dict, langs: list[dict], titles: dict,
 <body>
   <a class="skip" href="#main">{chrome['skip']}</a>
   <header class="top">
-    <a class="brand" href="index.html">SimplePhoto</a>
+    <a class="brand" href="../../editor/index.html">SimplePhoto</a>
     <span class="tag">{chrome['tutorials']}</span>
     {lang_switcher(langs, code, chrome)}
   </header>
