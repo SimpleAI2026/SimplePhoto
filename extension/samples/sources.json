@@ -1,0 +1,229 @@
+{
+  "collection": "Open Doodles",
+  "author": "Pablo Stanley",
+  "license": "CC0 1.0 Universal",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "site": "https://www.opendoodles.com/",
+  "samples": [
+    {
+      "id": "reading",
+      "name": "Reading",
+      "name_zh": "阅读",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/reading.svg",
+      "paper": [
+        247,
+        241,
+        230
+      ]
+    },
+    {
+      "id": "sitting-reading",
+      "name": "Sitting Reading",
+      "name_zh": "坐读",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/sitting-reading.svg",
+      "paper": [
+        242,
+        236,
+        247
+      ]
+    },
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "name_zh": "咖啡",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/coffee.svg",
+      "paper": [
+        245,
+        232,
+        220
+      ]
+    },
+    {
+      "id": "plant",
+      "name": "Plant",
+      "name_zh": "绿植",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/plant.svg",
+      "paper": [
+        232,
+        242,
+        230
+      ]
+    },
+    {
+      "id": "meditating",
+      "name": "Meditating",
+      "name_zh": "冥想",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/meditating.svg",
+      "paper": [
+        232,
+        240,
+        245
+      ]
+    },
+    {
+      "id": "dancing",
+      "name": "Dancing",
+      "name_zh": "舞蹈",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/dancing.svg",
+      "paper": [
+        252,
+        232,
+        236
+      ]
+    },
+    {
+      "id": "loving",
+      "name": "Loving",
+      "name_zh": "相爱",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/loving.svg",
+      "paper": [
+        252,
+        236,
+        240
+      ]
+    },
+    {
+      "id": "float",
+      "name": "Floating",
+      "name_zh": "漂浮",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/float.svg",
+      "paper": [
+        230,
+        240,
+        250
+      ]
+    },
+    {
+      "id": "jumping",
+      "name": "Jumping",
+      "name_zh": "跳跃",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/jumping.svg",
+      "paper": [
+        255,
+        244,
+        220
+      ]
+    },
+    {
+      "id": "swinging",
+      "name": "Swinging",
+      "name_zh": "荡秋千",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/swinging.svg",
+      "paper": [
+        236,
+        246,
+        236
+      ]
+    },
+    {
+      "id": "ice-cream",
+      "name": "Ice Cream",
+      "name_zh": "冰淇淋",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/ice-cream.svg",
+      "paper": [
+        255,
+        236,
+        244
+      ]
+    },
+    {
+      "id": "ballet",
+      "name": "Ballet",
+      "name_zh": "芭蕾",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/ballet.svg",
+      "paper": [
+        248,
+        236,
+        244
+      ]
+    },
+    {
+      "id": "laying",
+      "name": "Reclining",
+      "name_zh": "倚躺",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/laying.svg",
+      "paper": [
+        245,
+        240,
+        232
+      ]
+    },
+    {
+      "id": "strolling",
+      "name": "Strolling",
+      "name_zh": "散步",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/strolling.svg",
+      "paper": [
+        236,
+        244,
+        236
+      ]
+    },
+    {
+      "id": "petting",
+      "name": "Petting",
+      "name_zh": "抚摸",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/petting.svg",
+      "paper": [
+        244,
+        238,
+        230
+      ]
+    },
+    {
+      "id": "levitate",
+      "name": "Levitating",
+      "name_zh": "悬浮",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/levitate.svg",
+      "paper": [
+        232,
+        236,
+        250
+      ]
+    },
+    {
+      "id": "unboxing",
+      "name": "Unboxing",
+      "name_zh": "拆箱",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/unboxing.svg",
+      "paper": [
+        255,
+        242,
+        224
+      ]
+    },
+    {
+      "id": "groovy",
+      "name": "Groovy",
+      "name_zh": "律动",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/groovy.svg",
+      "paper": [
+        255,
+        236,
+        228
+      ]
+    },
+    {
+      "id": "chilling",
+      "name": "Chilling",
+      "name_zh": "小憩",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/chilling.svg",
+      "paper": [
+        236,
+        244,
+        242
+      ]
+    },
+    {
+      "id": "dog-jump",
+      "name": "Dog Jump",
+      "name_zh": "小狗",
+      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/dog-jump.svg",
+      "paper": [
+        255,
+        244,
+        228
+      ]
+    }
+  ]
+}

@@ -1,99 +1,118 @@
 #!/usr/bin/env python3
-"""Generate the bundled Home-screen sample PSDs (layered, RLE, under 100 KiB each)."""
+"""Download openly licensed SVG illustrations and package them as Home sample PSDs.
+
+The previous typographic generator painted procedural posters. This pipeline instead
+downloads official Open Doodles SVGs (CC0, Pablo Stanley) and writes layered RGB
+PSDs plus same-origin PNG thumbnails that the start-screen cards can preview
+without packing bitmap data into the WASM binary.
+
+Usage (from the repository root):
+
+    python3 scripts/generate-sample-psds.py
+
+SVGs are cached in `.cache/sample-svgs/` (gitignored). Outputs:
+
+    extension/samples/<id>.psd   300 x 400, RGB, layered (Paper + Artwork), < 100 KB
+    extension/samples/<id>.png   180 x 240 thumbnail of the same composition
+    extension/samples/README.md  catalog, source URLs, and license
+    NOTICE                       third-party attribution
+
+Each PSD is meant to be opened by PhotoCraft's `craft_psd` parser.
+"""
+
 from __future__ import annotations
 
+import json
+import shutil
 import struct
+import subprocess
+import sys
+import tempfile
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".cache" / "sample-svgs"
 OUT = ROOT / "extension" / "samples"
-DW, DH = 420, 560
+NOTICE = ROOT / "NOTICE"
+
 W, H = 300, 400
-MAX_BYTES = 100 * 1024
-
-FONTS = {
-    "didot": ("/System/Library/Fonts/Supplemental/Didot.ttc", 0),
-    "didot-italic": ("/System/Library/Fonts/Supplemental/Didot.ttc", 1),
-    "didot-bold": ("/System/Library/Fonts/Supplemental/Didot.ttc", 2),
-    "georgia": ("/System/Library/Fonts/Supplemental/Georgia.ttf", 0),
-    "georgia-bold": ("/System/Library/Fonts/Supplemental/Georgia Bold.ttf", 0),
-    "georgia-italic": ("/System/Library/Fonts/Supplemental/Georgia Italic.ttf", 0),
-    "futura": ("/System/Library/Fonts/Supplemental/Futura.ttc", 0),
-    "futura-bold": ("/System/Library/Fonts/Supplemental/Futura.ttc", 2),
-    "futura-cond": ("/System/Library/Fonts/Supplemental/Futura.ttc", 3),
-    "gill": ("/System/Library/Fonts/Supplemental/GillSans.ttc", 0),
-    "gill-bold": ("/System/Library/Fonts/Supplemental/GillSans.ttc", 1),
-    "gill-light": ("/System/Library/Fonts/Supplemental/GillSans.ttc", 7),
-    "gill-semi": ("/System/Library/Fonts/Supplemental/GillSans.ttc", 4),
-    "bodoni": ("/System/Library/Fonts/Supplemental/Bodoni 72.ttc", 0),
-    "bodoni-italic": ("/System/Library/Fonts/Supplemental/Bodoni 72.ttc", 1),
-    "bodoni-bold": ("/System/Library/Fonts/Supplemental/Bodoni 72.ttc", 2),
-    "neue": ("/System/Library/Fonts/HelveticaNeue.ttc", 0),
-    "neue-bold": ("/System/Library/Fonts/HelveticaNeue.ttc", 1),
-    "neue-light": ("/System/Library/Fonts/HelveticaNeue.ttc", 7),
-    "neue-ultralight": ("/System/Library/Fonts/HelveticaNeue.ttc", 5),
-    "times": ("/System/Library/Fonts/Supplemental/Times New Roman.ttf", 0),
-    "times-italic": ("/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf", 0),
-    "times-bold": ("/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf", 0),
-    "songti": ("/System/Library/Fonts/Supplemental/Songti.ttc", 6),
-    "songti-bold": ("/System/Library/Fonts/Supplemental/Songti.ttc", 1),
-    "newyork": ("/System/Library/Fonts/NewYork.ttf", 0),
-}
+THUMB_W, THUMB_H = 180, 240
+MAX_PSD = 100 * 1024
+MARGIN = 0.10
+USER_AGENT = "SimplePhoto sample packager (https://github.com/SimpleAI2026/SimplePhoto)"
+S3 = "https://opendoodles.s3-us-west-1.amazonaws.com"
+SITE = "https://www.opendoodles.com/"
+LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
+AUTHOR = "Pablo Stanley"
+COLLECTION = "Open Doodles"
+LICENSE = "CC0 1.0 Universal"
 
 
-def font(key: str, size: float) -> ImageFont.FreeTypeFont:
-    path, index = FONTS[key]
-    return ImageFont.truetype(path, size=max(1, int(round(size * H / DH))), index=index)
+@dataclass(frozen=True)
+class Sample:
+    id: str
+    name: str
+    name_zh: str
+    paper: tuple[int, int, int]
 
 
-def X(x: float) -> int:
-    return int(round(x * W / DW))
+# Soft paper tints so the twenty cards read as a set without looking identical.
+SAMPLES: list[Sample] = [
+    Sample("reading", "Reading", "阅读", (247, 241, 230)),
+    Sample("sitting-reading", "Sitting Reading", "坐读", (242, 236, 247)),
+    Sample("coffee", "Coffee", "咖啡", (245, 232, 220)),
+    Sample("plant", "Plant", "绿植", (232, 242, 230)),
+    Sample("meditating", "Meditating", "冥想", (232, 240, 245)),
+    Sample("dancing", "Dancing", "舞蹈", (252, 232, 236)),
+    Sample("loving", "Loving", "相爱", (252, 236, 240)),
+    Sample("float", "Floating", "漂浮", (230, 240, 250)),
+    Sample("jumping", "Jumping", "跳跃", (255, 244, 220)),
+    Sample("swinging", "Swinging", "荡秋千", (236, 246, 236)),
+    Sample("ice-cream", "Ice Cream", "冰淇淋", (255, 236, 244)),
+    Sample("ballet", "Ballet", "芭蕾", (248, 236, 244)),
+    Sample("laying", "Reclining", "倚躺", (245, 240, 232)),
+    Sample("strolling", "Strolling", "散步", (236, 244, 236)),
+    Sample("petting", "Petting", "抚摸", (244, 238, 230)),
+    Sample("levitate", "Levitating", "悬浮", (232, 236, 250)),
+    Sample("unboxing", "Unboxing", "拆箱", (255, 242, 224)),
+    Sample("groovy", "Groovy", "律动", (255, 236, 228)),
+    Sample("chilling", "Chilling", "小憩", (236, 244, 242)),
+    Sample("dog-jump", "Dog Jump", "小狗", (255, 244, 228)),
+]
 
 
-def Y(y: float) -> int:
-    return int(round(y * H / DH))
+def source_url(sample_id: str) -> str:
+    return f"{S3}/{sample_id}.svg"
 
 
 def packbits(data: bytes) -> bytes:
-    """Photoshop PackBits for one scanline."""
-    n = len(data)
     out = bytearray()
     i = 0
+    n = len(data)
     while i < n:
-        # run
-        run = 1
-        while i + run < n and data[i] == data[i + run] and run < 128:
-            run += 1
-        if run >= 3:
-            out.append((1 - run) & 0xFF)  # - (run-1) as signed byte
+        if i + 1 < n and data[i] == data[i + 1]:
+            run = 2
+            while i + run < n and data[i] == data[i + run] and run < 128:
+                run += 1
+            out.append(257 - run)
             out.append(data[i])
             i += run
-            continue
-        # literal: stop before a long upcoming run
-        j = i
-        literal = bytearray()
-        while j < n and len(literal) < 128:
-            run = 1
-            while j + run < n and data[j] == data[j + run] and run < 128:
-                run += 1
-            if run >= 3:
-                break
-            take = min(run, 128 - len(literal))
-            literal.extend(data[j : j + take])
-            j += take
-        if not literal:
-            # remaining is a short run of 1-2; emit as literal
-            take = min(run, 128)
-            out.append(take - 1)
-            out.extend(data[j : j + take])
-            i = j + take
-            continue
-        out.append(len(literal) - 1)
-        out.extend(literal)
-        i = j
+        else:
+            j = i
+            while j < n:
+                if j + 1 < n and data[j] == data[j + 1]:
+                    break
+                if j - i >= 128:
+                    break
+                j += 1
+            length = j - i
+            out.append(length - 1)
+            out.extend(data[i:j])
+            i = j
     return bytes(out)
 
 
@@ -119,7 +138,6 @@ def pascal_name(name: str) -> bytes:
 
 def luni_block(name: str) -> bytes:
     chars = name.encode("utf-16-be")
-    # count is UTF-16 code units
     payload = struct.pack(">I", len(name)) + chars
     if len(payload) % 2:
         payload += b"\x00"
@@ -127,7 +145,6 @@ def luni_block(name: str) -> bytes:
 
 
 def tight_rgba(img: Image.Image) -> tuple[int, int, int, int, Image.Image] | None:
-    """Return (left, top, width, height, cropped RGBA) or None if fully transparent."""
     if img.mode != "RGBA":
         img = img.convert("RGBA")
     alpha = img.getchannel("A")
@@ -145,14 +162,10 @@ def split_planes(img: Image.Image) -> tuple[bytes, bytes, bytes, bytes]:
     return r.tobytes(), g.tobytes(), b.tobytes(), a.tobytes()
 
 
-def composite_over(dst: Image.Image, src: Image.Image, xy=(0, 0)) -> None:
-    dst.alpha_composite(src if src.mode == "RGBA" else src.convert("RGBA"), dest=xy)
-
-
 @dataclass
 class Layer:
     name: str
-    image: Image.Image  # full-document or tight; if not full, set origin
+    image: Image.Image
     left: int = 0
     top: int = 0
 
@@ -214,7 +227,6 @@ def write_psd(path: Path, layers: list[Layer], composite: Image.Image) -> int:
     layer_info_body = struct.pack(">h", layer_count) + layer_records + channel_data
     if len(layer_info_body) % 2:
         layer_info_body += b"\x00"
-    # Layer info length, then the body; then a zero-length global layer mask.
     layer_info = struct.pack(">I", len(layer_info_body)) + layer_info_body
     global_mask = struct.pack(">I", 0)
     section_data = layer_info + global_mask
@@ -247,402 +259,278 @@ def write_psd(path: Path, layers: list[Layer], composite: Image.Image) -> int:
     return len(data)
 
 
-# --- drawing helpers ---
-
-def new_canvas(color: tuple[int, int, int]) -> Image.Image:
-    return Image.new("RGBA", (W, H), color + (255,))
-
-
-def blank() -> Image.Image:
-    return Image.new("RGBA", (W, H), (0, 0, 0, 0))
+def find_rsvg() -> str:
+    for candidate in ("rsvg-convert", "/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert", "/usr/bin/rsvg-convert"):
+        path = shutil.which(candidate) if not candidate.startswith("/") else (candidate if Path(candidate).exists() else None)
+        if path:
+            return path
+    sys.exit("rsvg-convert is required (install librsvg)")
 
 
-def draw_text(img: Image.Image, xy, text, font_key, size, fill, *, anchor="lt", tracking=0) -> None:
-    d = ImageDraw.Draw(img)
-    f = font(font_key, size)
-    xy = (X(xy[0]), Y(xy[1]))
-    if tracking == 0:
-        d.text(xy, text, font=f, fill=fill, anchor=anchor)
-        return
-    # manual tracking (1/1000 em approx as extra px)
-    extra = size * tracking / 1000.0
-    # compute positions
-    if anchor in {"mt", "mm", "mb", "ms"}:
-        # center-ish: measure full width first
-        widths = [d.textlength(ch, font=f) for ch in text]
-        total = sum(widths) + extra * (len(text) - 1)
-        if anchor.startswith("m"):
-            x0 = xy[0] - total / 2
-        else:
-            x0 = xy[0]
-        y = xy[1]
-        # use left-aligned of each glyph with vertical anchor
-        v = "t" if anchor[1] == "t" else ("m" if anchor[1] == "m" else "b")
-        x = x0
-        for ch, w in zip(text, widths):
-            d.text((x, y), ch, font=f, fill=fill, anchor=f"l{v}")
-            x += w + extra
-        return
-    if anchor.endswith("r") or (len(anchor) == 2 and anchor[0] == "r"):
-        widths = [d.textlength(ch, font=f) for ch in text]
-        total = sum(widths) + extra * (len(text) - 1)
-        x = xy[0] - total
-        v = anchor[1] if len(anchor) == 2 else "t"
-        for ch, wch in zip(text, widths):
-            d.text((x, y := xy[1]), ch, font=f, fill=fill, anchor=f"l{v}")
-            x += wch + extra
-        return
-    x, y = xy
-    v = anchor[1] if len(anchor) == 2 else "t"
-    for ch in text:
-        d.text((x, y), ch, font=f, fill=fill, anchor=f"l{v}")
-        x += d.textlength(ch, font=f) + extra
+def download(url: str, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = resp.read()
+        ctype = resp.headers.get("Content-Type", "")
+    if not data.startswith(b"<?xml") and not data.startswith(b"<svg") and b"<svg" not in data[:200]:
+        sys.exit(f"not an SVG at {url} (content-type {ctype}, {len(data)} bytes)")
+    dest.write_bytes(data)
 
 
-def rect(img, box, color):
-    x0, y0, x1, y1 = box
-    ImageDraw.Draw(img).rectangle((X(x0), Y(y0), X(x1), Y(y1)), fill=color)
+def alpha_bbox(im: Image.Image, threshold: int = 16) -> tuple[int, int, int, int] | None:
+    if im.mode != "RGBA":
+        im = im.convert("RGBA")
+    mask = im.getchannel("A").point(lambda p, t=threshold: 255 if p >= t else 0)
+    return mask.getbbox()
 
 
-def ellipse(img, box, color):
-    x0, y0, x1, y1 = box
-    ImageDraw.Draw(img).ellipse((X(x0), Y(y0), X(x1), Y(y1)), fill=color)
+def render_svg(rsvg: str, svg_path: Path) -> Image.Image:
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+        png_path = Path(tmp.name)
+    try:
+        subprocess.run(
+            [rsvg, "-w", "800", "-a", "--background-color=none", "-o", str(png_path), str(svg_path)],
+            check=True,
+            capture_output=True,
+        )
+        im = Image.open(png_path).convert("RGBA")
+    finally:
+        png_path.unlink(missing_ok=True)
+    return im
 
 
-def line(img, a, b, color, width=1):
-    ImageDraw.Draw(img).line([(X(a[0]), Y(a[1])), (X(b[0]), Y(b[1]))], fill=color, width=max(1, Y(width) if False else width))
+def svg_ink_colors(svg_path: Path) -> list[tuple[int, int, int]]:
+    """Solid fill colors declared in the SVG (Open Doodles are two or three inks)."""
+    import re
+
+    svg_text = svg_path.read_text(encoding="utf-8")
+    found: list[tuple[int, int, int]] = []
+    seen: set[tuple[int, int, int]] = set()
+    for raw in re.findall(r"fill=[\"\']#([0-9A-Fa-f]{3,8})[\"\']", svg_text):
+        if len(raw) == 3:
+            raw = "".join(ch * 2 for ch in raw)
+        elif len(raw) == 4:
+            raw = "".join(ch * 2 for ch in raw[:3])
+        elif len(raw) == 8:
+            raw = raw[:6]
+        if len(raw) != 6:
+            continue
+        rgb = (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
+        if rgb not in seen:
+            seen.add(rgb)
+            found.append(rgb)
+    if not found:
+        found = [(0, 0, 0), (255, 86, 120)]
+    return found
 
 
-def polygon(img, pts, color):
-    ImageDraw.Draw(img).polygon([(X(x), Y(y)) for x, y in pts], fill=color)
+def snap_to_inks(art: Image.Image, inks: list[tuple[int, int, int]], alpha_cut: int = 64) -> Image.Image:
+    """Restore crisp vector fills after rasterization.
+
+    librsvg anti-aliases edges into many mid-tones, which inflate RLE size past
+    the 100 KB budget. Snapping each opaque pixel to the SVG's own ink colors
+    recovers the original flat fills and keeps every 300 x 400 PSD under budget.
+    """
+    art = art.convert("RGBA")
+    src = art.tobytes()
+    out = bytearray(len(src))
+    for i in range(0, len(src), 4):
+        r, g, b, a = src[i], src[i + 1], src[i + 2], src[i + 3]
+        if a < alpha_cut:
+            continue
+        best = inks[0]
+        best_d = 1 << 30
+        for ir, ig, ib in inks:
+            d = (r - ir) * (r - ir) + (g - ig) * (g - ig) + (b - ib) * (b - ib)
+            if d < best_d:
+                best_d = d
+                best = (ir, ig, ib)
+        # Pale fringe against the paper is not ink; leave it transparent.
+        pale = r + g + b
+        if best_d > 80 * 80 and pale > 480:
+            continue
+        out[i], out[i + 1], out[i + 2], out[i + 3] = best[0], best[1], best[2], 255
+    return Image.frombytes("RGBA", art.size, bytes(out))
 
 
-def vrule(img, x, y0, y1, color, width=1):
-    line(img, (x, y0), (x, y1), color, width)
+def fit_artwork(im: Image.Image, inks: list[tuple[int, int, int]]) -> tuple[Image.Image, int, int]:
+    bbox = alpha_bbox(im)
+    if not bbox:
+        sys.exit("rendered SVG was fully transparent")
+    cropped = im.crop(bbox)
+    max_w = int(W * (1 - 2 * MARGIN))
+    max_h = int(H * (1 - 2 * MARGIN))
+    cw, ch = cropped.size
+    scale = min(max_w / cw, max_h / ch)
+    nw = max(1, round(cw * scale))
+    nh = max(1, round(ch * scale))
+    fitted = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
+    fitted = snap_to_inks(fitted, inks)
+    tight = alpha_bbox(fitted, threshold=1)
+    if tight:
+        l, t, r, b = tight
+        fitted = fitted.crop(tight)
+        x = (W - nw) // 2 + l
+        y = (H - nh) // 2 + t
+        return fitted, x, y
+    x = (W - nw) // 2
+    y = (H - nh) // 2
+    return fitted, x, y
 
 
-def hrule(img, y, x0, x1, color, width=1):
-    line(img, (x0, y), (x1, y), color, width)
-
-
-# --- 20 compositions ---
-
-def editorial_poster():
-    bg = new_canvas((244, 239, 230))
-    shapes = blank()
-    rect(shapes, (36, 72, 48, 488), (194, 58, 43, 255))
-    typ = blank()
-    draw_text(typ, (72, 86), "VOL. 07", "neue-light", 14, (40, 36, 32, 255), tracking=180)
-    draw_text(typ, (72, 200), "ATLAS", "didot", 108, (22, 20, 18, 255), tracking=-20)
-    draw_text(typ, (74, 318), "Cities at dusk", "didot-italic", 28, (22, 20, 18, 220))
-    hrule(typ, 360, 74, 300, (22, 20, 18, 255), 1)
-    draw_text(typ, (74, 380), "A winter issue", "neue", 16, (80, 70, 62, 255), tracking=40)
-    return [Layer("Paper", bg), Layer("Mark", shapes), Layer("Type", typ)]
-
-
-def swiss_grid():
-    bg = new_canvas((245, 245, 243))
-    shapes = blank()
-    # a few structural rules, not a dense mesh (vertical hairlines RLE poorly)
-    vrule(shapes, 28, 28, H - 28, (16, 16, 16, 40), 1)
-    hrule(shapes, 28, 28, W - 28, (16, 16, 16, 40), 1)
-    hrule(shapes, H - 28, 28, W - 28, (16, 16, 16, 40), 1)
-    rect(shapes, (28, 28, 118, 118), (226, 58, 44, 255))
-    typ = blank()
-    draw_text(typ, (28, 210), "SWISS", "neue-bold", 56, (16, 16, 16, 255), tracking=-30)
-    draw_text(typ, (30, 270), "GRID 1958", "neue", 14, (16, 16, 16, 255), tracking=120)
-    return [Layer("Paper", bg), Layer("Grid", shapes), Layer("Type", typ)]
-
-
-def ink_vermilion():
-    bg = new_canvas((246, 241, 230))
-    shapes = blank()
-    # a sumi vertical stroke
-    d = ImageDraw.Draw(shapes)
-    d.rounded_rectangle((86, 70, 128, 470), radius=40, fill=(22, 20, 18, 245))
-    # vermilion seal
-    rect(shapes, (268, 390, 348, 470), (196, 42, 36, 255))
-    typ = blank()
-    draw_text(typ, (286, 408), "墨", "songti-bold", 48, (246, 241, 230, 255))
-    draw_text(typ, (160, 92), "INK", "neue-ultralight", 20, (22, 20, 18, 255), tracking=280)
-    return [Layer("Paper", bg), Layer("Marks", shapes), Layer("Seal", typ)]
-
-
-def color_palette():
-    bg = new_canvas((250, 248, 244))
-    swatches = [
-        ((198, 172, 143), "SAND"),
-        ((166, 74, 52), "RUST"),
-        ((34, 38, 42), "INK"),
-        ((122, 138, 112), "SAGE"),
-        ((232, 223, 208), "BONE"),
+def compose(sample: Sample, artwork: Image.Image, x: int, y: int) -> tuple[list[Layer], Image.Image]:
+    paper = Image.new("RGBA", (W, H), sample.paper + (255,))
+    art_full = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    art_full.paste(artwork, (x, y), artwork)
+    composite = Image.new("RGB", (W, H), sample.paper)
+    composite.paste(artwork.convert("RGB"), (x, y), artwork)
+    layers = [
+        Layer("Paper", paper, 0, 0),
+        Layer("Artwork", artwork, x, y),
     ]
-    shapes = blank()
-    typ = blank()
-    top = 48
-    band = 88
-    for i, (color, name) in enumerate(swatches):
-        y0 = top + i * band
-        rect(shapes, (0, y0, W, y0 + band), color + (255,))
-        fill = (250, 248, 244, 255) if i in (1, 2) else (34, 38, 42, 255)
-        draw_text(typ, (36, y0 + band / 2), name, "neue", 20, fill, anchor="lm", tracking=160)
-    return [Layer("Paper", bg), Layer("Swatches", shapes), Layer("Names", typ)]
+    return layers, composite
 
 
-def magazine_cover():
-    bg = new_canvas((28, 27, 25))
-    shapes = blank()
-    rect(shapes, (0, 210, W, H), (196, 132, 62, 255))
-    typ = blank()
-    draw_text(typ, (W / 2, 72), "NOIR", "didot", 92, (245, 240, 232, 255), anchor="mt", tracking=80)
-    hrule(typ, 160, 80, W - 80, (245, 240, 232, 180), 1)
-    draw_text(typ, (W / 2, 180), "ISSUE 11", "neue-light", 14, (245, 240, 232, 220), anchor="mt", tracking=240)
-    draw_text(typ, (32, H - 56), "Autumn light", "didot-italic", 24, (28, 27, 25, 255))
-    return [Layer("Ground", bg), Layer("Field", shapes), Layer("Type", typ)]
-
-
-def bauhaus_geometry():
-    bg = new_canvas((239, 232, 214))
-    shapes = blank()
-    ellipse(shapes, (48, 80, 248, 280), (196, 42, 36, 255))
-    rect(shapes, (200, 220, 372, 400), (36, 72, 156, 255))
-    polygon(shapes, [(90, 430), (250, 300), (300, 470)], (232, 186, 46, 255))
-    typ = blank()
-    draw_text(typ, (36, 36), "BAUHAUS", "futura-bold", 36, (20, 20, 20, 255), tracking=80)
-    draw_text(typ, (38, 80), "1923", "futura", 16, (20, 20, 20, 200), tracking=200)
-    return [Layer("Paper", bg), Layer("Forms", shapes), Layer("Type", typ)]
-
-
-def quiet_invitation():
-    bg = new_canvas((232, 226, 214))
-    shapes = blank()
-    hrule(shapes, 210, 80, W - 80, (168, 138, 74, 255), 1)
-    hrule(shapes, 214, 80, W - 80, (168, 138, 74, 180), 1)
-    typ = blank()
-    draw_text(typ, (W / 2, 150), "THE GARDEN", "bodoni", 32, (62, 54, 42, 255), anchor="mt", tracking=220)
-    draw_text(typ, (W / 2, 250), "an evening in June", "didot-italic", 22, (62, 54, 42, 255), anchor="mt")
-    draw_text(typ, (W / 2, 430), "SEVEN O’CLOCK", "neue-light", 12, (62, 54, 42, 200), anchor="mt", tracking=280)
-    return [Layer("Paper", bg), Layer("Rule", shapes), Layer("Type", typ)]
-
-
-def film_title():
-    bg = new_canvas((8, 8, 8))
-    typ = blank()
-    hrule(typ, 200, 70, W - 70, (232, 220, 196, 255), 1)
-    draw_text(typ, (W / 2, 250), "LUMIÈRE", "didot", 56, (232, 220, 196, 255), anchor="mm", tracking=80)
-    hrule(typ, 300, 70, W - 70, (232, 220, 196, 255), 1)
-    draw_text(typ, (W / 2, 340), "A FILM", "neue-light", 12, (232, 220, 196, 200), anchor="mt", tracking=360)
-    return [Layer("Black", bg), Layer("Title", typ)]
-
-
-def concert_poster():
-    bg = new_canvas((28, 42, 68))
-    shapes = blank()
-    rect(shapes, (0, 0, W, 300), (176, 78, 54, 255))
-    typ = blank()
-    draw_text(typ, (32, 48), "QUARTET", "futura-cond", 56, (248, 240, 230, 255), tracking=40)
-    draw_text(typ, (34, 230), "LIVE", "futura-bold", 28, (248, 240, 230, 255), tracking=200)
-    draw_text(typ, (34, 360), "FRIDAY NIGHT", "neue-light", 14, (232, 220, 196, 255), tracking=180)
-    draw_text(typ, (34, 400), "the hall at nine", "didot-italic", 22, (232, 220, 196, 255))
-    return [Layer("Navy", bg), Layer("Terracotta", shapes), Layer("Type", typ)]
-
-
-def architecture_folio():
-    bg = new_canvas((232, 230, 226))
-    shapes = blank()
-    # 3x3 grid in the upper two-thirds
-    x0, y0, x1, y1 = 40, 80, W - 40, 420
-    cols, rows = 3, 3
-    for i in range(cols + 1):
-        x = x0 + (x1 - x0) * i / cols
-        vrule(shapes, x, y0, y1, (40, 40, 40, 80), 1)
-    for j in range(rows + 1):
-        y = y0 + (y1 - y0) * j / rows
-        hrule(shapes, y, x0, x1, (40, 40, 40, 80), 1)
-    # one ochre cell (middle-left)
-    cell_w = (x1 - x0) / cols
-    cell_h = (y1 - y0) / rows
-    rect(shapes, (x0, y0 + cell_h, x0 + cell_w, y0 + 2 * cell_h), (184, 122, 58, 255))
-    typ = blank()
-    draw_text(typ, (40, 36), "FOLIO 12", "neue", 16, (40, 40, 40, 255), tracking=200)
-    draw_text(typ, (40, 470), "PLAN", "neue-light", 12, (40, 40, 40, 180), tracking=240)
-    return [Layer("Paper", bg), Layer("Grid", shapes), Layer("Type", typ)]
-
-
-def poetry_broadside():
-    bg = new_canvas((250, 246, 238))
-    typ = blank()
-    draw_text(typ, (W / 2, 80), "EVENING", "didot", 18, (40, 36, 32, 255), anchor="mt", tracking=280)
+def write_readme(sizes: dict[str, tuple[int, int]]) -> None:
     lines = [
-        "The river keeps",
-        "its darker name,",
-        "and every window",
-        "holds a little day.",
+        "# Home sample PSDs",
+        "",
+        "Twenty small layered sample documents shown as cards on the SimplePhoto start",
+        "screen (300 × 400 px, RGB, under 100 KB each), plus a matching PNG thumbnail",
+        f"({THUMB_W} × {THUMB_H}) used by the start-screen cards. The thumbnails are",
+        "loaded from this same-origin folder at runtime; they are not packed into the",
+        "WASM binary, and the extension does not fetch them from the network.",
+        "",
+        "Regenerated by `scripts/generate-sample-psds.py`, which downloads the official",
+        "Open Doodles SVGs and composites each illustration onto a paper layer.",
+        "",
+        "## License",
+        "",
+        f"Illustrations are **{COLLECTION}** by **{AUTHOR}**, released under",
+        f"[{LICENSE}]({LICENSE_URL}). The author's site ({SITE}) states they are free",
+        "for commercial and personal use and that credit is not required. Credit is",
+        "given here anyway so redistributors of this Chrome extension can see the",
+        "source of every file.",
+        "",
+        "unDraw was considered as a source but was not used: its license does not",
+        "allow redistributing the illustrations in a pack.",
+        "",
+        "## Catalog",
+        "",
+        "| File | English | 中文 | Source SVG | License | PSD | PNG |",
+        "| --- | --- | --- | --- | --- | ---: | ---: |",
     ]
-    y = 200
-    for ln in lines:
-        draw_text(typ, (W / 2, y), ln, "georgia-italic", 22, (40, 36, 32, 255), anchor="mt")
-        y += 36
-    hrule(typ, 420, W / 2 - 20, W / 2 + 20, (40, 36, 32, 200), 1)
-    return [Layer("Paper", bg), Layer("Type", typ)]
+    for sample in SAMPLES:
+        psd_n, png_n = sizes[sample.id]
+        url = source_url(sample.id)
+        lines.append(
+            f"| `{sample.id}.psd` / `{sample.id}.png` | {sample.name} | {sample.name_zh} "
+            f"| [{sample.id}.svg]({url}) | {LICENSE} | {psd_n:,} B | {png_n:,} B |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Layers",
+            "",
+            "Each PSD has two layers: **Paper** (a solid tinted background) and **Artwork**",
+            "(the downloaded illustration, cropped to its ink and fitted with a 10% margin).",
+            "After rasterizing the SVG, opaque pixels are snapped back to the file's own",
+            "fill colors so the doodle stays crisp and each PSD stays under 100 KB.",
+            "",
+        ]
+    )
+    OUT.joinpath("README.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def fashion_look():
-    bg = new_canvas((232, 213, 206))
-    shapes = blank()
-    vrule(shapes, 48, 48, H - 48, (20, 18, 18, 255), 1)
-    typ = blank()
-    draw_text(typ, (72, 200), "SIENNA", "neue-ultralight", 64, (20, 18, 18, 255), tracking=40)
-    draw_text(typ, (74, 280), "spring lookbook", "didot-italic", 20, (20, 18, 18, 220))
-    draw_text(typ, (74, 480), "NO. 04", "neue", 12, (20, 18, 18, 180), tracking=200)
-    return [Layer("Blush", bg), Layer("Rule", shapes), Layer("Type", typ)]
+def write_notice() -> None:
+    body = f"""Third-party notices for SimplePhoto
+==================================
+
+The Home-screen sample illustrations in `extension/samples/` are Open Doodles
+by {AUTHOR} ({SITE}), downloaded from {S3}/
+and packaged as layered PSD documents with PNG thumbnails.
+
+  Collection : {COLLECTION}
+  Author     : {AUTHOR}
+  License    : {LICENSE}
+  License URI: {LICENSE_URL}
+
+The author's site states the doodles are free for commercial and personal use
+and that credit is not required. Attribution is included here for every
+shipped file.
+
+"""
+    for sample in SAMPLES:
+        body += f"  {sample.id}.psd / {sample.id}.png\n"
+        body += f"    Source : {source_url(sample.id)}\n"
+        body += f"    Author : {AUTHOR}\n"
+        body += f"    License: {LICENSE}\n\n"
+    NOTICE.write_text(body, encoding="utf-8")
 
 
-def travel_horizon():
-    bg = new_canvas((236, 214, 176))  # sand
-    shapes = blank()
-    rect(shapes, (0, 0, W, 220), (126, 166, 196, 255))  # sky
-    rect(shapes, (0, 220, W, 380), (62, 102, 132, 255))  # sea
-    typ = blank()
-    draw_text(typ, (W / 2, 430), "LISBOA", "futura", 36, (62, 46, 32, 255), anchor="mt", tracking=280)
-    hrule(typ, 478, W / 2 - 40, W / 2 + 40, (62, 46, 32, 200), 1)
-    return [Layer("Sand", bg), Layer("Horizon", shapes), Layer("Type", typ)]
-
-
-def recipe_card():
-    bg = new_canvas((245, 236, 214))
-    shapes = blank()
-    hrule(shapes, 96, 40, W - 40, (92, 62, 36, 255), 1)
-    hrule(shapes, 100, 40, W - 40, (92, 62, 36, 255), 1)
-    typ = blank()
-    draw_text(typ, (W / 2, 48), "FROM THE KITCHEN", "neue", 11, (92, 62, 36, 255), anchor="mt", tracking=220)
-    draw_text(typ, (W / 2, 200), "OLIVE OIL", "bodoni", 40, (64, 42, 24, 255), anchor="mt", tracking=60)
-    draw_text(typ, (W / 2, 252), "CAKE", "bodoni", 40, (64, 42, 24, 255), anchor="mt", tracking=80)
-    draw_text(typ, (W / 2, 340), "a Sunday loaf", "georgia-italic", 20, (92, 62, 36, 255), anchor="mt")
-    draw_text(typ, (W / 2, 480), "SERVES EIGHT", "neue-light", 12, (92, 62, 36, 200), anchor="mt", tracking=200)
-    return [Layer("Paper", bg), Layer("Rules", shapes), Layer("Type", typ)]
-
-
-def caption_plate():
-    bg = new_canvas((236, 230, 220))
-    # a slightly lighter field occupying most of the page
-    shapes = blank()
-    rect(shapes, (36, 36, W - 36, 420), (248, 244, 236, 255))
-    typ = blank()
-    draw_text(typ, (36, 460), "Fig. 12", "neue", 13, (60, 54, 46, 255), tracking=40)
-    draw_text(typ, (36, 486), "River light, late afternoon.", "georgia-italic", 16, (60, 54, 46, 255))
-    return [Layer("Mount", bg), Layer("Plate", shapes), Layer("Caption", typ)]
-
-
-def gallery_label():
-    bg = new_canvas((248, 246, 242))
-    typ = blank()
-    draw_text(typ, (48, 200), "Untitled (Blue)", "georgia-italic", 26, (28, 28, 28, 255))
-    draw_text(typ, (48, 248), "1964", "neue-light", 16, (28, 28, 28, 255), tracking=80)
-    hrule(typ, 290, 48, 140, (28, 28, 28, 255), 1)
-    draw_text(typ, (48, 316), "Oil on linen", "neue", 13, (90, 90, 88, 255))
-    draw_text(typ, (48, 340), "48 × 36 in", "neue", 13, (90, 90, 88, 255))
-    return [Layer("Wall", bg), Layer("Label", typ)]
-
-
-def october_palette():
-    bg = new_canvas((250, 246, 240))
-    colors = [
-        (92, 44, 28),
-        (166, 78, 36),
-        (196, 132, 64),
-        (214, 186, 122),
-    ]
-    shapes = blank()
-    gap = 0
-    col_w = W / 4
-    for i, c in enumerate(colors):
-        x0 = i * col_w
-        rect(shapes, (x0, 0, x0 + col_w - gap, H - 100), c + (255,))
-    typ = blank()
-    draw_text(typ, (W / 2, H - 52), "OCTOBER", "neue", 16, (60, 40, 28, 255), anchor="mm", tracking=280)
-    return [Layer("Paper", bg), Layer("Columns", shapes), Layer("Type", typ)]
-
-
-def brutalist_form():
-    bg = new_canvas((236, 234, 230))
-    shapes = blank()
-    rect(shapes, (36, 80, W - 36, 430), (16, 16, 16, 255))
-    typ = blank()
-    draw_text(typ, (W / 2, 255), "FORM", "futura-bold", 72, (236, 234, 230, 255), anchor="mm", tracking=40)
-    return [Layer("Paper", bg), Layer("Block", shapes), Layer("Type", typ)]
-
-
-def botanical_plate():
-    bg = new_canvas((245, 239, 224))
-    shapes = blank()
-    # leaf-like ellipse, slightly rotated feel via two ovals
-    ellipse(shapes, (130, 80, 290, 380), (90, 110, 62, 255))
-    ellipse(shapes, (188, 200, 232, 420), (70, 88, 48, 255))  # stem
-    typ = blank()
-    draw_text(typ, (W / 2, 450), "OLEA EUROPAEA", "times-italic", 16, (50, 48, 36, 255), anchor="mt", tracking=80)
-    draw_text(typ, (W / 2, 480), "PLATE VII", "neue", 11, (50, 48, 36, 180), anchor="mt", tracking=200)
-    return [Layer("Paper", bg), Layer("Specimen", shapes), Layer("Type", typ)]
-
-
-def night_initial():
-    bg = new_canvas((21, 27, 44))
-    typ = blank()
-    draw_text(typ, (W / 2, 250), "A", "didot", 220, (212, 176, 106, 255), anchor="mm")
-    hrule(typ, 400, 120, W - 120, (212, 176, 106, 200), 1)
-    draw_text(typ, (W / 2, 430), "AFTER DARK", "neue-light", 12, (212, 176, 106, 220), anchor="mt", tracking=320)
-    return [Layer("Night", bg), Layer("Initial", typ)]
-
-
-SAMPLES = [
-    ("editorial-poster", "Editorial Poster", editorial_poster),
-    ("swiss-grid", "Swiss Grid", swiss_grid),
-    ("ink-vermilion", "Ink & Vermilion", ink_vermilion),
-    ("color-palette", "Color Palette", color_palette),
-    ("magazine-cover", "Magazine Cover", magazine_cover),
-    ("bauhaus-geometry", "Bauhaus Geometry", bauhaus_geometry),
-    ("quiet-invitation", "Quiet Invitation", quiet_invitation),
-    ("film-title", "Film Title", film_title),
-    ("concert-poster", "Concert Poster", concert_poster),
-    ("architecture-folio", "Architecture Folio", architecture_folio),
-    ("poetry-broadside", "Poetry Broadside", poetry_broadside),
-    ("fashion-look", "Fashion Look", fashion_look),
-    ("travel-horizon", "Travel Horizon", travel_horizon),
-    ("recipe-card", "Recipe Card", recipe_card),
-    ("caption-plate", "Caption Plate", caption_plate),
-    ("gallery-label", "Gallery Label", gallery_label),
-    ("october-palette", "October Palette", october_palette),
-    ("brutalist-form", "Brutalist Form", brutalist_form),
-    ("botanical-plate", "Botanical Plate", botanical_plate),
-    ("night-initial", "Night Initial", night_initial),
-]
-
-
-def merge(layers: list[Layer]) -> Image.Image:
-    out = Image.new("RGBA", (W, H), (255, 255, 255, 255))
-    for layer in layers:
-        composite_over(out, layer.image, (layer.left, layer.top))
-    return out.convert("RGB")
+def write_sources_json() -> None:
+    # Kept next to the script's cache docs; the committed record is README + NOTICE.
+    payload = {
+        "collection": COLLECTION,
+        "author": AUTHOR,
+        "license": LICENSE,
+        "license_url": LICENSE_URL,
+        "site": SITE,
+        "samples": [
+            {
+                "id": s.id,
+                "name": s.name,
+                "name_zh": s.name_zh,
+                "source": source_url(s.id),
+                "paper": list(s.paper),
+            }
+            for s in SAMPLES
+        ],
+    }
+    (OUT / "sources.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> None:
+    rsvg = find_rsvg()
+    CACHE.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    # self-check packbits roundtrip-ish lengths
-    for sample in (b"\x00" * 100, b"abc" * 20, bytes(range(64)), b"\xff\x00" * 50):
-        packed = packbits(sample)
-        assert len(packed) <= len(sample) + 2, (len(packed), len(sample))
 
-    sizes = []
-    for sid, name, fn in SAMPLES:
-        layers = fn()
-        composite = merge(layers)
-        path = OUT / f"{sid}.psd"
-        size = write_psd(path, layers, composite)
-        sizes.append((size, sid))
-        print(f"{sid:22} {size:7} bytes  {name}")
-        if size > MAX_BYTES:
-            raise SystemExit(f"{sid} is {size} bytes, over {MAX_BYTES}")
-    print(f"wrote {len(SAMPLES)} files, max {max(sizes)[0]} bytes ({max(sizes)[1]})")
+    # Remove previous sample rasters so leftover procedural PSDs cannot ship.
+    for pattern in ("*.psd", "*.png", "sources.json"):
+        for old in OUT.glob(pattern):
+            old.unlink()
+
+    sizes: dict[str, tuple[int, int]] = {}
+    for sample in SAMPLES:
+        svg = CACHE / f"{sample.id}.svg"
+        url = source_url(sample.id)
+        if not svg.exists() or svg.stat().st_size < 100:
+            print(f"download {url}")
+            download(url, svg)
+        else:
+            print(f"cached  {svg.name} ({svg.stat().st_size} bytes)")
+        im = render_svg(rsvg, svg)
+        inks = svg_ink_colors(svg)
+        artwork, x, y = fit_artwork(im, inks)
+        layers, composite = compose(sample, artwork, x, y)
+        psd_path = OUT / f"{sample.id}.psd"
+        png_path = OUT / f"{sample.id}.png"
+        size = write_psd(psd_path, layers, composite)
+        thumb = composite.resize((THUMB_W, THUMB_H), Image.Resampling.LANCZOS)
+        thumb.save(png_path, format="PNG", optimize=True)
+        png_n = png_path.stat().st_size
+        sizes[sample.id] = (size, png_n)
+        flag = " OK" if size < MAX_PSD else " OVERSIZE"
+        print(f"  {sample.id}.psd {size} B  {sample.id}.png {png_n} B{flag}")
+        if size >= MAX_PSD:
+            sys.exit(f"{psd_path} is {size} bytes, over the 100 KB budget")
+
+    write_readme(sizes)
+    write_notice()
+    write_sources_json()
+    max_psd = max(v[0] for v in sizes.values())
+    print(f"wrote {len(SAMPLES)} samples to {OUT} (max PSD {max_psd} B)")
 
 
 if __name__ == "__main__":
