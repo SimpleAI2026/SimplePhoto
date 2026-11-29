@@ -211,6 +211,10 @@ def page_html(*, lang_meta: dict, chrome: dict, langs: list[dict], titles: dict,
 <body>
   <a class="skip" href="#main">{chrome['skip']}</a>
   <header class="top">
+    <a class="home" href="../../editor/index.html" aria-label="{chrome['home']}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+      <span>{chrome['home']}</span>
+    </a>
     <a class="brand" href="../../editor/index.html">SimplePhoto</a>
     <span class="tag">{chrome['tutorials']}</span>
     {lang_switcher(langs, code, chrome)}

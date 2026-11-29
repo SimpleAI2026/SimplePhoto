@@ -1,26 +1,24 @@
-diff --git a/crates/ui-egui/src/panels/region_versions.rs b/crates/ui-egui/src/panels/region_versions.rs
-index 246559dba..9f918e00a 100644
---- a/crates/ui-egui/src/panels/region_versions.rs
-+++ b/crates/ui-egui/src/panels/region_versions.rs
-@@ -90,11 +90,14 @@ pub(crate) fn toolbar(app: &PhotocraftApp) -> u64 {
- /// its menu titles are in, whether the menus are in the bar (not in the macOS menu bar) and whether the bar takes the
- /// menu keys (F10, Alt, Alt+letter), which a dialog or the shortcut recorder holds back: a dialog closed with Escape
- /// runs no command, and the bar registers for the keys again only when it runs. An open menu is an overlay, so the
--/// view runs while one is shown.
-+/// view runs while one is shown. The Language / Appearance ComboBox popups are not native menus and hang outside the
-+/// title-bar room, so [`super::title_bar::combo_scroll_pass`] folds the current pass number in while one is open
-+/// (or the pointer is over the combo row); otherwise MemoView would replay the slot and the Home grid would scroll.
- pub(crate) fn title_bar(app: &PhotocraftApp) -> u64 {
-     let (gate, _) = crate::menus::menu_gate(app);
-     let keys = (gate.modal, gate.recording_shortcut);
--    version(app, (super::title_bar::title_text(app), crate::i18n::current().code(), app.services.native_menu.is_none(), keys))
-+    let combo = super::title_bar::combo_scroll_pass(app.ctx());
-+    version(app, (super::title_bar::title_text(app), crate::i18n::current().code(), app.services.native_menu.is_none(), keys, combo))
- }
- 
- /// The version of panel `id`'s body. The Navigator shows the active view and the adjustment preview its picture
+diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
+index ec74d98a3..a63a00945 100644
+--- a/crates/ui-egui/src/app/frame.rs
++++ b/crates/ui-egui/src/app/frame.rs
+@@ -229,7 +229,13 @@ impl PhotocraftApp {
+         AppShell::new(WindowKey::main())
+             .window_title(window_title)
+             .screen_mode(Bind::bound(&mut mode))
+-            .title_bar_if(menu_bar, |app| Some(panels::region_versions::title_bar(app)), |ui, _cx, app| panels::title_bar(app, ui))
++            // The extension's Language / Appearance popups hang outside the title-bar room. Run that
++            // bar every pass so a replay cannot restore a stale popup or leak their wheel to Home.
++            .title_bar_if(
++                menu_bar,
++                |app: &PhotocraftApp| app.services.native_menu.is_some().then(|| panels::region_versions::title_bar(app)),
++                |ui, _cx, app| panels::title_bar(app, ui),
++            )
+             .options_bar(options_bar && !home, |app| Some(panels::region_versions::options_bar(app)), |ui, _cx, app| panels::options_bar(app, ui))
+             .status(status_bar && !home, |app| Some(panels::region_versions::status_bar(app)), |ui, _cx, app| panels::status_bar(app, ui))
+             .body(|ui, cx, app| {
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
-index 020b4ec57..8458ca0c3 100644
+index 020b4ec57..786ef0675 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
 +++ b/crates/ui-egui/src/panels/title_bar.rs
 @@ -1,17 +1,37 @@
@@ -64,7 +62,7 @@ index 020b4ec57..8458ca0c3 100644
      let out = TitleBar::new().show_titled(
          ui,
          Title::new(title),
-@@ -22,14 +42,170 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -22,14 +42,131 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                  crate::menus::menu_bar(app, ui);
              }
          },
@@ -88,38 +86,43 @@ index 020b4ec57..8458ca0c3 100644
 +                        ui.spacing_mut().interact_size.y = tight;
 +                    }
 +                    let appear_text = current_appearance.clone();
-+                    let appear = egui::ComboBox::from_id_salt("titlebar-appearance").selected_text(appear_text).width(APPEARANCE_COMBO_W).show_ui(ui, |ui| {
-+                        for node in &appearance_nodes {
-+                            match node {
-+                                Node::Separator => {
-+                                    ui.separator();
-+                                }
-+                                Node::Item(item) => {
-+                                    let on = item.kind.checked() == Some(true);
-+                                    if ui.selectable_label(on, &item.label).clicked() {
-+                                        picked_theme = Some(item.command.clone());
++                    let appear = egui::ComboBox::from_id_salt("titlebar-appearance")
++                        .selected_text(appear_text)
++                        .width(APPEARANCE_COMBO_W)
++                        .show_ui(ui, |ui| {
++                            for node in &appearance_nodes {
++                                match node {
++                                    Node::Separator => {
++                                        ui.separator();
 +                                    }
++                                    Node::Item(item) => {
++                                        let on = item.kind.checked() == Some(true);
++                                        if ui.selectable_label(on, &item.label).clicked() {
++                                            picked_theme = Some(item.command.clone());
++                                        }
++                                    }
++                                    _ => {}
 +                                }
-+                                _ => {}
 +                            }
-+                        }
-+                    });
++                        })
++                        .response
++                        .accessible_name(tl!("Appearance").to_string());
 +                    let lang_text = current_lang.clone();
-+                    let language = egui::ComboBox::from_id_salt("titlebar-language").selected_text(lang_text).width(LANGUAGE_COMBO_W).show_ui(ui, |ui| {
-+                        for (code, name) in &lang_pairs {
-+                            if ui.selectable_label(*code == lang, name).clicked() {
-+                                picked_lang = Some(code.clone());
++                    let language = egui::ComboBox::from_id_salt("titlebar-language")
++                        .selected_text(lang_text)
++                        .width(LANGUAGE_COMBO_W)
++                        .show_ui(ui, |ui| {
++                            for (code, name) in &lang_pairs {
++                                if ui.selectable_label(*code == lang, name).clicked() {
++                                    picked_lang = Some(code.clone());
++                                }
 +                            }
-+                        }
-+                    });
-+                    // Remember the combo ids and row so region_versions::title_bar can force this
-+                    // slot to re-run while a popup is open (see combo_scroll_pass). Then swallow
-+                    // leftover wheel so the start-screen ScrollArea, drawn after this bar, does not
-+                    // pan the card grid.
-+                    let row = ui.min_rect();
-+                    let ids = [appear.response.id, language.response.id];
-+                    remember_trailing_combos(ui.ctx(), ids, row);
-+                    absorb_scroll_over_combos(ui, row, &ids);
++                        })
++                        .response
++                        .accessible_name(tl!("Language").to_string());
++                    // The title bar runs before Home. Clear wheel left over by a combo popup so
++                    // the start-screen ScrollArea does not pan the card grid underneath it.
++                    absorb_scroll_over_combos(ui, ui.min_rect(), &[appear.id, language.id]);
 +                },
 +            );
 +        },
@@ -153,22 +156,6 @@ index 020b4ec57..8458ca0c3 100644
 +    })
 +}
 +
-+/// Temp-data keys for the trailing Language / Appearance combo ids and their row.
-+fn combo_ids_key() -> egui::Id {
-+    egui::Id::new("simplephoto.titlebar-combo-ids")
-+}
-+
-+fn combo_row_key() -> egui::Id {
-+    egui::Id::new("simplephoto.titlebar-combo-row")
-+}
-+
-+fn remember_trailing_combos(ctx: &egui::Context, ids: [egui::Id; 2], row: egui::Rect) {
-+    ctx.data_mut(|data| {
-+        data.insert_temp(combo_ids_key(), ids);
-+        data.insert_temp(combo_row_key(), row);
-+    });
-+}
-+
 +/// Whether the pointer is over an open Language / Appearance combo popup.
 +fn pointer_over_combo_popup(ctx: &egui::Context, button_ids: &[egui::Id]) -> bool {
 +    let Some(pos) = ctx.input(|i| i.pointer.hover_pos().or_else(|| i.pointer.interact_pos())) else {
@@ -183,39 +170,11 @@ index 020b4ec57..8458ca0c3 100644
 +    })
 +}
 +
-+/// Pass number while a title-bar Language / Appearance popup is open, or the pointer is over the
-+/// combo row; otherwise 0.
-+///
-+/// The title bar is a MemoView-versioned shell slot, drawn *before* the Home ScrollArea. 0.1.14
-+/// zeroed `smooth_scroll_delta` only inside this slot's callback. That missed the real leak: the
-+/// slot version did not treat an open ComboBox popup as an overlay, so when the long Appearance
-+/// list hung over the card grid the pointer was outside the title-bar room, MemoView replayed the
-+/// slot (the Rust callback, including absorb, did not run), and the start-screen ScrollArea ate the
-+/// wheel. A stable "popup is open" bit would also stay constant while the list stays open, so the
-+/// version includes [`egui::Context::cumulative_pass_nr`] and the slot actually re-runs: the
-+/// popup's own ScrollArea can consume the wheel first, then [`absorb_scroll_over_combos`] clears
-+/// any leftover before the body.
-+pub(crate) fn combo_scroll_pass(ctx: &egui::Context) -> u64 {
-+    let ids = ctx.data(|data| data.get_temp::<[egui::Id; 2]>(combo_ids_key()));
-+    let row = ctx.data(|data| data.get_temp::<egui::Rect>(combo_row_key()));
-+    let popup_open = ids.is_some_and(|ids| ids.iter().any(|&id| egui::ComboBox::is_open(ctx, id)));
-+    let over_row = ctx.input(|i| {
-+        let pos = i.pointer.hover_pos().or_else(|| i.pointer.interact_pos())?;
-+        Some(row.is_some_and(|row| row.contains(pos)))
-+    })
-+    .unwrap_or(false);
-+    let over_popup = ids.is_some_and(|ids| pointer_over_combo_popup(ctx, &ids));
-+    if popup_open || over_row || over_popup { ctx.cumulative_pass_nr() } else { 0 }
-+}
-+
 +/// Consume leftover wheel delta when the pointer is over a title-bar combo or its open popup.
 +///
 +/// The start-screen card grid lives in a ScrollArea shown after this bar. A wheel over the closed
-+/// pickers, or over an open menu that hangs into that grid, would otherwise scroll both. This must
-+/// run on the same pass as the popup's ScrollArea (see [`combo_scroll_pass`]); zeroing the field
-+/// from a skipped replay is not possible. ScrollArea reads public `smooth_scroll_delta` (the
-+/// earlier `scroll_delta` was renamed in this egui); the raw `wheel` buffer is private, so leftover
-+/// inertia is cleared by zeroing `smooth_scroll_delta` every pass while the pointer is here.
++/// pickers, or over an open menu that hangs into that grid, would otherwise scroll both. The
++/// extension title bar runs every pass so this always follows the popup's own ScrollArea.
 +fn absorb_scroll_over_combos(ui: &egui::Ui, row: egui::Rect, button_ids: &[egui::Id]) {
 +    let over_row = ui.input(|i| i.pointer.hover_pos().or_else(|| i.pointer.interact_pos()).is_some_and(|pos| row.contains(pos)));
 +    let over_popup = pointer_over_combo_popup(ui.ctx(), button_ids);
@@ -236,3 +195,91 @@ index 020b4ec57..8458ca0c3 100644
  /// The title the bar shows: the active document's name with a dot when it has unsaved changes, or the app name with
  /// no document open. With Preferences › Interface › Show File Name In Title off, the file name drops out and the app
  /// name (and the dot) remains, since the tabs already name the file (#5037).
+diff --git a/crates/ui-egui/src/panels/title_bar/tests.rs b/crates/ui-egui/src/panels/title_bar/tests.rs
+index de19f4335..6833f11eb 100644
+--- a/crates/ui-egui/src/panels/title_bar/tests.rs
++++ b/crates/ui-egui/src/panels/title_bar/tests.rs
+@@ -2,7 +2,10 @@ use craft::host::target::{Backend, Os, Runtime, WindowKind};
+ use craft::window::desktop::Desktop;
+ use craft::window::policy::{TitleBarPref, decide};
+ use egui::{ViewportCommand, ViewportId, vec2};
+-use egui_kittest::{Harness, kittest::Queryable};
++use egui_kittest::{
++    Harness,
++    kittest::{NodeT as _, Queryable},
++};
+ use serde_json::json;
+ 
+ use crate::PhotocraftApp;
+@@ -86,19 +89,58 @@ fn the_menu_bar_follows_its_panel_flag() {
+     }
+ }
+ 
+-/// The top bar holds the brand mark, the menus, the title and the caption buttons, and nothing at its far end, as in
+-/// the reference application: no appearance button, no command search and no workspace switcher (#13577). Each of
+-/// them stays in a menu: Window › Appearance, Edit › Search and Window › Workspace.
++/// The top bar holds the brand mark, menus, title, caption buttons and the extension's Language /
++/// Appearance pickers. Command search and the workspace switcher stay in their menus.
+ #[test]
+-fn the_top_bar_has_no_appearance_search_or_workspace_controls() {
++fn the_top_bar_has_no_search_or_workspace_controls() {
+     let h = integrated_app(WINDOW, 1.0, |_| {});
+     assert!(h.query_by_label("File").is_some(), "the menus are drawn");
+     assert!(h.query_by_label("Close").is_some(), "the caption buttons are drawn");
+-    assert!(h.query_by_label("Appearance").is_none(), "no appearance button");
++    assert!(h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Appearance").rect().width() > 0.0);
++    assert!(h.get_by_role_and_label(egui::accesskit::Role::ComboBox, "Language").rect().width() > 0.0);
+     assert!(h.query_by_label_contains("Search commands").is_none(), "no command search button");
+     assert!(h.query_by_label("Choose a workspace").is_none(), "no workspace switcher");
+ }
+ 
++/// One of the trailing pickers.
++fn title_combo<'a>(h: &'a Harness<'_, Box<PhotocraftApp>>, appearance: bool) -> egui_kittest::Node<'a> {
++    h.get_by_role_and_label(egui::accesskit::Role::ComboBox, if appearance { "Appearance" } else { "Language" })
++}
++
++#[test]
++fn title_bar_combos_replace_each_others_popups() {
++    let mut h = integrated_app(WINDOW, 1.0, |_| {});
++    for appearance in [true, false, true] {
++        title_combo(&h, appearance).click();
++        h.run_steps(2);
++        assert_eq!(h.query_all_by_role(egui::accesskit::Role::ListBox).count(), 1, "only the picker just clicked is open");
++    }
++}
++
++#[test]
++fn wheel_over_title_combos_does_not_move_home() {
++    let mut h = integrated_app(vec2(900.0, 400.0), 1.0, |app| {
++        app.session.edit_prefs(|prefs| prefs.general.auto_show_home_screen = true);
++    });
++    let before = painted(&h, "Matterhorn Sunset").map(|(rect, _)| rect).expect("the Home card grid");
++    let at = title_combo(&h, true).rect().center();
++    crate::options_bar_mode_wheel_tests::wheel(&mut h, at, -4.0);
++    let after = painted(&h, "Matterhorn Sunset").map(|(rect, _)| rect).expect("the Home card grid");
++    assert_eq!(after, before, "a closed picker does not scroll Home");
++
++    title_combo(&h, true).click();
++    h.run_steps(2);
++    let labels = super::appearance_labels();
++    let theme = crate::prefs_ui::theme_menu(h.state()).items(&labels).into_iter().find_map(|node| match node {
++        craft::menu::Node::Item(item) if item.kind.checked() != Some(true) => Some(item.label),
++        _ => None,
++    });
++    let popup = painted(&h, &theme.expect("an unchecked theme row")).map(|(rect, _)| rect).expect("the Appearance popup");
++    crate::options_bar_mode_wheel_tests::wheel(&mut h, popup.center(), -4.0);
++    let after = painted(&h, "Matterhorn Sunset").map(|(rect, _)| rect).expect("the Home card grid");
++    assert_eq!(after, before, "an open picker does not scroll Home underneath its popup");
++}
++
+ /// Where `text` was painted in the last frame, and whether it was cut.
+ fn painted(h: &Harness<'static, Box<PhotocraftApp>>, text: &str) -> Option<(egui::Rect, bool)> {
+     fn find(shape: &egui::Shape, text: &str) -> Option<(egui::Rect, bool)> {
+@@ -115,7 +157,6 @@ fn painted(h: &Harness<'static, Box<PhotocraftApp>>, text: &str) -> Option<(egui
+ /// rest of the row to the document title: Help is a menu-bar title, and the title is drawn whole, right of it.
+ #[test]
+ fn the_document_title_is_drawn_after_the_last_menu_at_125_percent() {
+-    use egui_kittest::kittest::NodeT as _;
+     let mut h = integrated_app(vec2(1280.0, 800.0), 1.25, |app| {
+         app.run("file.new", json!({"width": 8, "height": 8})).unwrap();
+     });

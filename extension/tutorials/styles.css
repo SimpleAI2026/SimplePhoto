@@ -40,6 +40,31 @@ body {
   backdrop-filter: blur(8px);
   position: sticky; top: 0; z-index: 5;
 }
+.home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.home:hover { border-color: var(--accent); }
+.home svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .brand {
   font-family: var(--sans);
   font-weight: 700;

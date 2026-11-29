@@ -1,6 +1,7 @@
 {
   "en": {
     "tutorials": "Tutorials",
+    "home": "Home",
     "contents": "Contents",
     "overview": "Overview",
     "previous": "Previous: {title}",
@@ -14,6 +15,7 @@
   },
   "ja": {
     "tutorials": "チュートリアル",
+    "home": "ホーム",
     "contents": "目次",
     "overview": "概要",
     "previous": "前へ：{title}",
@@ -27,6 +29,7 @@
   },
   "zh-hans": {
     "tutorials": "教程",
+    "home": "主页",
     "contents": "目录",
     "overview": "概览",
     "previous": "上一章：{title}",
@@ -40,6 +43,7 @@
   },
   "zh-hant": {
     "tutorials": "教學",
+    "home": "首頁",
     "contents": "目錄",
     "overview": "概覽",
     "previous": "上一章：{title}",
@@ -53,6 +57,7 @@
   },
   "fr": {
     "tutorials": "Tutoriels",
+    "home": "Accueil",
     "contents": "Sommaire",
     "overview": "Aperçu",
     "previous": "Précédent : {title}",
@@ -66,6 +71,7 @@
   },
   "ko": {
     "tutorials": "튜토리얼",
+    "home": "홈",
     "contents": "목차",
     "overview": "개요",
     "previous": "이전: {title}",
@@ -79,6 +85,7 @@
   },
   "de": {
     "tutorials": "Tutorials",
+    "home": "Startseite",
     "contents": "Inhalt",
     "overview": "Übersicht",
     "previous": "Zurück: {title}",
