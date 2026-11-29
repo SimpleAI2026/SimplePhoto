@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
-index 020b4ec57..cd066a0e1 100644
+index 020b4ec57..a69b74881 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
 +++ b/crates/ui-egui/src/panels/title_bar.rs
 @@ -1,17 +1,37 @@
@@ -43,7 +43,7 @@ index 020b4ec57..cd066a0e1 100644
      let out = TitleBar::new().show_titled(
          ui,
          Title::new(title),
-@@ -22,14 +42,88 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -22,14 +42,115 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                  crate::menus::menu_bar(app, ui);
              }
          },
@@ -67,7 +67,7 @@ index 020b4ec57..cd066a0e1 100644
 +                        ui.spacing_mut().interact_size.y = tight;
 +                    }
 +                    let appear_text = current_appearance.clone();
-+                    egui::ComboBox::from_id_salt("titlebar-appearance").selected_text(appear_text).width(APPEARANCE_COMBO_W).show_ui(ui, |ui| {
++                    let appear = egui::ComboBox::from_id_salt("titlebar-appearance").selected_text(appear_text).width(APPEARANCE_COMBO_W).show_ui(ui, |ui| {
 +                        for node in &appearance_nodes {
 +                            match node {
 +                                Node::Separator => {
@@ -84,13 +84,16 @@ index 020b4ec57..cd066a0e1 100644
 +                        }
 +                    });
 +                    let lang_text = current_lang.clone();
-+                    egui::ComboBox::from_id_salt("titlebar-language").selected_text(lang_text).width(LANGUAGE_COMBO_W).show_ui(ui, |ui| {
++                    let language = egui::ComboBox::from_id_salt("titlebar-language").selected_text(lang_text).width(LANGUAGE_COMBO_W).show_ui(ui, |ui| {
 +                        for (code, name) in &lang_pairs {
 +                            if ui.selectable_label(*code == lang, name).clicked() {
 +                                picked_lang = Some(code.clone());
 +                            }
 +                        }
 +                    });
++                    // The title bar is drawn before the Home body. Swallow leftover wheel delta so
++                    // the start-screen ScrollArea does not pan the card grid with these pickers.
++                    absorb_scroll_over_combos(ui, ui.min_rect(), &[appear.response.id, language.response.id]);
 +                },
 +            );
 +        },
@@ -122,6 +125,30 @@ index 020b4ec57..cd066a0e1 100644
 +        Node::Item(item) if item.kind.checked() == Some(true) => Some(item.label.clone()),
 +        _ => None,
 +    })
++}
++
++/// Consume leftover wheel delta when the pointer is over a title-bar combo or its open popup.
++///
++/// The start-screen card grid lives in a ScrollArea shown after this bar. A wheel over the closed
++/// pickers, or over an open menu that hangs into that grid, would otherwise scroll both.
++fn absorb_scroll_over_combos(ui: &egui::Ui, row: egui::Rect, button_ids: &[egui::Id]) {
++    let over_row = ui.rect_contains_pointer(row);
++    let over_popup = button_ids.iter().any(|&id| {
++        if !egui::ComboBox::is_open(ui.ctx(), id) {
++            return false;
++        }
++        let Some(pos) = ui.input(|i| i.pointer.hover_pos().or_else(|| i.pointer.interact_pos())) else {
++            return false;
++        };
++        let popup_id = id.with("popup");
++        ui.ctx().layer_id_at(pos).is_some_and(|layer| layer.id == popup_id) || ui.memory(|m| m.area_rect(popup_id).is_some_and(|rect| rect.contains(pos)))
++    });
++    if !over_row && !over_popup {
++        return;
++    }
++    ui.ctx().input_mut(|input| {
++        input.smooth_scroll_delta = egui::Vec2::ZERO;
++    });
 +}
 +
 +/// Height of the title-bar end slot, or the combo's interact size during an unbounded measure pass.

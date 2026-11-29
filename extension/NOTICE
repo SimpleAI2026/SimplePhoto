@@ -1,116 +1,172 @@
 Third-party notices for SimplePhoto
 ==================================
 
-The Home-screen sample illustrations in `extension/samples/` are Open Doodles
-by Pablo Stanley (https://www.opendoodles.com/), downloaded from https://opendoodles.s3-us-west-1.amazonaws.com/
-and packaged as layered PSD documents with PNG thumbnails.
+The Home-screen sample photographs in `extension/samples/` are landscape /
+wallpaper photos from Wikimedia Commons, cover-cropped to 720 × 1080 and
+packaged as layered PSD documents with JPEG thumbnails. Pinterest content
+is not included.
 
-  Collection : Open Doodles
-  Author     : Pablo Stanley
-  License    : CC0 1.0 Universal
-  License URI: https://creativecommons.org/publicdomain/zero/1.0/
+Each file's author, source page, and license are listed below. Works under
+CC BY require attribution; credit is given for every file, including CC0
+and public-domain photographs.
 
-The author's site states the doodles are free for commercial and personal use
-and that credit is not required. Attribution is included here for every
-shipped file.
+  matterhorn-sunset.psd / matterhorn-sunset.jpg
+    Title  : Matterhorn sunset 2016 (Unsplash).jpg
+    Author : Sam Ferrara
+    Source : https://commons.wikimedia.org/wiki/File%3AMatterhorn_sunset_2016_%28Unsplash%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/2/21/Matterhorn_sunset_2016_%28Unsplash%29.jpg
+    License: CC0 1.0
+    License URI: https://creativecommons.org/publicdomain/zero/1.0/
 
-  reading.psd / reading.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/reading.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  canyon-sunrise.psd / canyon-sunrise.jpg
+    Title  : Sunrise from Grand Canyon Village - 8349 (55121088440).jpg
+    Author : Grand Canyon NPS
+    Source : https://commons.wikimedia.org/wiki/File%3ASunrise_from_Grand_Canyon_Village_-_8349_%2855121088440%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/f/fb/Sunrise_from_Grand_Canyon_Village_-_8349_%2855121088440%29.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
-  sitting-reading.psd / sitting-reading.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/sitting-reading.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  moraine-lake.psd / moraine-lake.jpg
+    Title  : Lake Moraine-Banff National Park.jpg
+    Author : Florian Fuchs
+    Source : https://commons.wikimedia.org/wiki/File%3ALake_Moraine-Banff_National_Park.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/f/f6/Lake_Moraine-Banff_National_Park.jpg
+    License: CC BY 3.0
+    License URI: https://creativecommons.org/licenses/by/3.0/
 
-  coffee.psd / coffee.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/coffee.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  desert-dunes.psd / desert-dunes.jpg
+    Title  : Utah Dunes Landscape - West Desert District.jpg
+    Author : Bureau of Land Management / Bob Wick
+    Source : https://commons.wikimedia.org/wiki/File%3AUtah_Dunes_Landscape_-_West_Desert_District.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/c/cb/Utah_Dunes_Landscape_-_West_Desert_District.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
-  plant.psd / plant.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/plant.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  milky-way.psd / milky-way.jpg
+    Title  : Night Sky - Boney Mountain & Milky Way (11074300594).jpg
+    Author : Santa Monica Mountains National Recreation Area
+    Source : https://commons.wikimedia.org/wiki/File%3ANight_Sky_-_Boney_Mountain_%26_Milky_Way_%2811074300594%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/6/60/Night_Sky_-_Boney_Mountain_%26_Milky_Way_%2811074300594%29.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
-  meditating.psd / meditating.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/meditating.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  turquoise-beach.psd / turquoise-beach.jpg
+    Title  : Malapascua (island), Tropical beach, Turquoise water, Philippines.jpg
+    Author : Vyacheslav Argenberg
+    Source : https://commons.wikimedia.org/wiki/File%3AMalapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/e/e2/Malapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg
+    License: CC BY 4.0
+    License URI: https://creativecommons.org/licenses/by/4.0/
 
-  dancing.psd / dancing.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/dancing.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  redwood-grove.psd / redwood-grove.jpg
+    Title  : Sequoia sempervirens Big Basin Redwoods State Park 1.jpg
+    Author : Brian Gratwicke
+    Source : https://commons.wikimedia.org/wiki/File%3ASequoia_sempervirens_Big_Basin_Redwoods_State_Park_1.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/0/04/Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_1.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  loving.psd / loving.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/loving.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  seljalandsfoss.psd / seljalandsfoss.jpg
+    Title  : Seljalandsfoss Waterfall, Iceland, 20240720 1500 3096.jpg
+    Author : Jakub Hałun
+    Source : https://commons.wikimedia.org/wiki/File%3ASeljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/8/84/Seljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg
+    License: CC BY 4.0
+    License URI: https://creativecommons.org/licenses/by/4.0/
 
-  float.psd / float.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/float.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  rice-terraces.psd / rice-terraces.jpg
+    Title  : Hani Rice Terraces (53696485640).jpg
+    Author : xiquinhosilva
+    Source : https://commons.wikimedia.org/wiki/File%3AHani_Rice_Terraces_%2853696485640%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/5/56/Hani_Rice_Terraces_%2853696485640%29.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  jumping.psd / jumping.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/jumping.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  cherry-bay.psd / cherry-bay.jpg
+    Title  : Miyagi-Landscape of cherry blossoms and Matsushima Bay-xl.jpg
+    Author : Makoto_Lab
+    Source : https://commons.wikimedia.org/wiki/File%3AMiyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/9/94/Miyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg
+    License: CC BY 4.0
+    License URI: https://creativecommons.org/licenses/by/4.0/
 
-  swinging.psd / swinging.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/swinging.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  antelope-canyon.psd / antelope-canyon.jpg
+    Title  : USA Antelope-Canyon.jpg
+    Author : Lucas Löffler
+    Source : https://commons.wikimedia.org/wiki/File%3AUSA_Antelope-Canyon.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/b/b5/USA_Antelope-Canyon.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
-  ice-cream.psd / ice-cream.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/ice-cream.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  torres-del-paine.psd / torres-del-paine.jpg
+    Title  : Lake Nordenskjoe with mountains Torres Del Paine National Park Chile.jpg
+    Author : amanderson2
+    Source : https://commons.wikimedia.org/wiki/File%3ALake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/f/f9/Lake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  ballet.psd / ballet.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/ballet.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  kirkjufell.psd / kirkjufell.jpg
+    Title  : Kirkjufell, Iceland (Unsplash LoKG7kKx7Zc).jpg
+    Author : Steven Diaz
+    Source : https://commons.wikimedia.org/wiki/File%3AKirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/3/3b/Kirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg
+    License: CC0 1.0
+    License URI: https://creativecommons.org/publicdomain/zero/1.0/
 
-  laying.psd / laying.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/laying.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  zhangjiajie.psd / zhangjiajie.jpg
+    Title  : Zhangjiajie National Forest Park.jpg
+    Author : Kuruman
+    Source : https://commons.wikimedia.org/wiki/File%3AZhangjiajie_National_Forest_Park.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/4/47/Zhangjiajie_National_Forest_Park.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  strolling.psd / strolling.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/strolling.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  plitvice-lakes.psd / plitvice-lakes.jpg
+    Title  : Croatia - Plitvice Lakes National Park.jpg
+    Author : 5snake5
+    Source : https://commons.wikimedia.org/wiki/File%3ACroatia_-_Plitvice_Lakes_National_Park.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/f/fd/Croatia_-_Plitvice_Lakes_National_Park.jpg
+    License: CC0 1.0
+    License URI: https://creativecommons.org/publicdomain/zero/1.0/
 
-  petting.psd / petting.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/petting.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  yosemite-meadow.psd / yosemite-meadow.jpg
+    Title  : Yosemite meadows 2004-09-04.jpg
+    Author : Jon Sullivan
+    Source : https://commons.wikimedia.org/wiki/File%3AYosemite_meadows_2004-09-04.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/9/91/Yosemite_meadows_2004-09-04.jpg
+    License: Public domain
+    License URI: https://creativecommons.org/publicdomain/mark/1.0/
 
-  levitate.psd / levitate.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/levitate.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  autumn-forest.psd / autumn-forest.jpg
+    Title  : Autumn forest in Nasu (52509047792).jpg
+    Author : Raita Futo
+    Source : https://commons.wikimedia.org/wiki/File%3AAutumn_forest_in_Nasu_%2852509047792%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/f/fd/Autumn_forest_in_Nasu_%2852509047792%29.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  unboxing.psd / unboxing.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/unboxing.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  aurora-night.psd / aurora-night.jpg
+    Title  : Aurora borealis substorm at Brosmetinden Kvaløya Tromsø by Alshemal Norway (September 2025).jpg
+    Author : Alshemal Norway
+    Source : https://commons.wikimedia.org/wiki/File%3AAurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/1/17/Aurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg
+    License: CC BY 4.0
+    License URI: https://creativecommons.org/licenses/by/4.0/
 
-  groovy.psd / groovy.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/groovy.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  lavender-fields.psd / lavender-fields.jpg
+    Title  : Lavender field at the foot of the Alps, Provence, France (51695209778).jpg
+    Author : dronepicr
+    Source : https://commons.wikimedia.org/wiki/File%3ALavender_field_at_the_foot_of_the_Alps%2C_Provence%2C_France_%2851695209778%29.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/8/81/Lavender_field_at_the_foot_of_the_Alps%2C_Provence%2C_France_%2851695209778%29.jpg
+    License: CC BY 2.0
+    License URI: https://creativecommons.org/licenses/by/2.0/
 
-  chilling.psd / chilling.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/chilling.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
-
-  dog-jump.psd / dog-jump.png
-    Source : https://opendoodles.s3-us-west-1.amazonaws.com/dog-jump.svg
-    Author : Pablo Stanley
-    License: CC0 1.0 Universal
+  ha-long-bay.psd / ha-long-bay.jpg
+    Title  : View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg
+    Author : Jakub Hałun
+    Source : https://commons.wikimedia.org/wiki/File%3AView_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg
+    Media  : https://upload.wikimedia.org/wikipedia/commons/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg
+    License: CC BY 4.0
+    License URI: https://creativecommons.org/licenses/by/4.0/
 

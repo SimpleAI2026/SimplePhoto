@@ -1,55 +1,66 @@
 #!/usr/bin/env python3
-"""Download openly licensed SVG illustrations and package them as Home sample PSDs.
+"""Download openly licensed landscape photos and package them as Home sample PSDs.
 
-The previous typographic generator painted procedural posters. This pipeline instead
-downloads official Open Doodles SVGs (CC0, Pablo Stanley) and writes layered RGB
-PSDs plus same-origin PNG thumbnails that the start-screen cards can preview
-without packing bitmap data into the WASM binary.
+The previous pack used CC0 Open Doodles (flat ink, 300 × 400, PackBits). This
+pipeline instead downloads wallpaper / landscape photographs from Wikimedia
+Commons (CC0, public domain, or CC BY — never CC BY-SA / CC BY-NC, and never
+Pinterest) and writes 720 × 1080 layered RGB PSDs plus same-origin JPEG
+thumbnails that the start-screen cards preview without packing bitmap data
+into the WASM binary or fetching anything at runtime.
+
+A 720 × 1080 photograph does not fit the old 100 KB PackBits budget: Zip /
+ZipPrediction of natural image data is typically 0.8–2 MB per RGB copy, which
+would push the extension zip well past the 40 MiB soft cap. The writer
+therefore stores the Photo layer (and the merged preview) as a baseline JPEG
+under compression method 8, which PhotoCraft's importer understands. Adobe
+Photoshop may not decode that channel data. Quality is wallpaper-like
+(JPEG q=85), not a heavy smear.
 
 Usage (from the repository root):
 
     python3 scripts/generate-sample-psds.py
 
-SVGs are cached in `.cache/sample-svgs/` (gitignored). Outputs:
+Sources are cached in `.cache/sample-photos/` (gitignored). Outputs:
 
-    extension/samples/<id>.psd   300 x 400, RGB, layered (Paper + Artwork), < 100 KB
-    extension/samples/<id>.png   180 x 240 thumbnail of the same composition
-    extension/samples/README.md  catalog, source URLs, and license
-    NOTICE                       third-party attribution
-
-Each PSD is meant to be opened by PhotoCraft's `craft_psd` parser.
+    extension/samples/<id>.psd   720 × 1080, RGB, layered (Paper + Photo)
+    extension/samples/<id>.jpg   240 × 360 thumbnail of the same crop
+    extension/samples/README.md  catalog, source URLs, authors, and licenses
+    extension/samples/sources.json
+    NOTICE and extension/NOTICE  third-party attribution
 """
 
 from __future__ import annotations
 
+import io
 import json
-import shutil
 import struct
-import subprocess
 import sys
-import tempfile
+import time
+import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / ".cache" / "sample-svgs"
+CACHE = ROOT / ".cache" / "sample-photos"
 OUT = ROOT / "extension" / "samples"
 NOTICE = ROOT / "NOTICE"
+EXT_NOTICE = ROOT / "extension" / "NOTICE"
 
-W, H = 300, 400
-THUMB_W, THUMB_H = 180, 240
-MAX_PSD = 100 * 1024
-MARGIN = 0.10
-USER_AGENT = "SimplePhoto sample packager (https://github.com/SimpleAI2026/SimplePhoto)"
-S3 = "https://opendoodles.s3-us-west-1.amazonaws.com"
-SITE = "https://www.opendoodles.com/"
-LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
-AUTHOR = "Pablo Stanley"
-COLLECTION = "Open Doodles"
-LICENSE = "CC0 1.0 Universal"
+W, H = 720, 1080
+THUMB_W, THUMB_H = 240, 360
+JPEG_QUALITY = 85
+THUMB_QUALITY = 82
+DOWNLOAD_WIDTH = 1920
+# Historical cap from the typographic / SVG packs; photographs will exceed it.
+SOFT_PSD_CAP = 100 * 1024
+USER_AGENT = "SimplePhoto/0.1 (sample packager; https://github.com/SimpleAI2026/SimplePhoto)"
+COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+# Non-standard PSD compression: a baseline JPEG of the RGB image.
+COMPRESSION_JPEG = 8
 
 
 @dataclass(frozen=True)
@@ -57,76 +68,283 @@ class Sample:
     id: str
     name: str
     name_zh: str
-    paper: tuple[int, int, int]
+    commons_title: str
+    author: str
+    license: str
+    license_url: str
+    # Crop window origin along the leftover axis (0 = top/left, 1 = bottom/right).
+    focus_x: float = 0.5
+    focus_y: float = 0.42
 
 
-# Soft paper tints so the twenty cards read as a set without looking identical.
+# Twenty distinct landscapes, one subject each, mixed authors and licenses.
 SAMPLES: list[Sample] = [
-    Sample("reading", "Reading", "阅读", (247, 241, 230)),
-    Sample("sitting-reading", "Sitting Reading", "坐读", (242, 236, 247)),
-    Sample("coffee", "Coffee", "咖啡", (245, 232, 220)),
-    Sample("plant", "Plant", "绿植", (232, 242, 230)),
-    Sample("meditating", "Meditating", "冥想", (232, 240, 245)),
-    Sample("dancing", "Dancing", "舞蹈", (252, 232, 236)),
-    Sample("loving", "Loving", "相爱", (252, 236, 240)),
-    Sample("float", "Floating", "漂浮", (230, 240, 250)),
-    Sample("jumping", "Jumping", "跳跃", (255, 244, 220)),
-    Sample("swinging", "Swinging", "荡秋千", (236, 246, 236)),
-    Sample("ice-cream", "Ice Cream", "冰淇淋", (255, 236, 244)),
-    Sample("ballet", "Ballet", "芭蕾", (248, 236, 244)),
-    Sample("laying", "Reclining", "倚躺", (245, 240, 232)),
-    Sample("strolling", "Strolling", "散步", (236, 244, 236)),
-    Sample("petting", "Petting", "抚摸", (244, 238, 230)),
-    Sample("levitate", "Levitating", "悬浮", (232, 236, 250)),
-    Sample("unboxing", "Unboxing", "拆箱", (255, 242, 224)),
-    Sample("groovy", "Groovy", "律动", (255, 236, 228)),
-    Sample("chilling", "Chilling", "小憩", (236, 244, 242)),
-    Sample("dog-jump", "Dog Jump", "小狗", (255, 244, 228)),
+    Sample(
+        "matterhorn-sunset",
+        "Matterhorn Sunset",
+        "马特洪峰日落",
+        "File:Matterhorn sunset 2016 (Unsplash).jpg",
+        "Sam Ferrara",
+        "CC0 1.0",
+        "https://creativecommons.org/publicdomain/zero/1.0/",
+        0.50,
+        0.40,
+    ),
+    Sample(
+        "canyon-sunrise",
+        "Canyon Sunrise",
+        "峡谷日出",
+        "File:Sunrise from Grand Canyon Village - 8349 (55121088440).jpg",
+        "Grand Canyon NPS",
+        "Public domain",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "moraine-lake",
+        "Moraine Lake",
+        "梦莲湖",
+        "File:Lake Moraine-Banff National Park.jpg",
+        "Florian Fuchs",
+        "CC BY 3.0",
+        "https://creativecommons.org/licenses/by/3.0/",
+        0.50,
+        0.42,
+    ),
+    Sample(
+        "desert-dunes",
+        "Desert Dunes",
+        "沙漠沙丘",
+        "File:Utah Dunes Landscape - West Desert District.jpg",
+        "Bureau of Land Management / Bob Wick",
+        "Public domain",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+        0.50,
+        0.40,
+    ),
+    Sample(
+        "milky-way",
+        "Milky Way",
+        "银河",
+        "File:Night Sky - Boney Mountain & Milky Way (11074300594).jpg",
+        "Santa Monica Mountains National Recreation Area",
+        "Public domain",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+        0.50,
+        0.35,
+    ),
+    Sample(
+        "turquoise-beach",
+        "Turquoise Beach",
+        "碧蓝海滩",
+        "File:Malapascua (island), Tropical beach, Turquoise water, Philippines.jpg",
+        "Vyacheslav Argenberg",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "redwood-grove",
+        "Redwood Grove",
+        "红杉林",
+        "File:Sequoia sempervirens Big Basin Redwoods State Park 1.jpg",
+        "Brian Gratwicke",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.40,
+    ),
+    Sample(
+        "seljalandsfoss",
+        "Seljalandsfoss",
+        "塞里亚兰瀑布",
+        "File:Seljalandsfoss Waterfall, Iceland, 20240720 1500 3096.jpg",
+        "Jakub Hałun",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        0.50,
+        0.50,
+    ),
+    Sample(
+        "rice-terraces",
+        "Rice Terraces",
+        "梯田",
+        "File:Hani Rice Terraces (53696485640).jpg",
+        "xiquinhosilva",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "cherry-bay",
+        "Cherry Blossoms",
+        "樱花海湾",
+        "File:Miyagi-Landscape of cherry blossoms and Matsushima Bay-xl.jpg",
+        "Makoto_Lab",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        0.50,
+        0.50,
+    ),
+    Sample(
+        "antelope-canyon",
+        "Antelope Canyon",
+        "羚羊峡谷",
+        "File:USA Antelope-Canyon.jpg",
+        "Lucas Löffler",
+        "Public domain",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "torres-del-paine",
+        "Torres del Paine",
+        "百内国家公园",
+        "File:Lake Nordenskjoe with mountains Torres Del Paine National Park Chile.jpg",
+        "amanderson2",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.40,
+    ),
+    Sample(
+        "kirkjufell",
+        "Kirkjufell",
+        "教堂山",
+        "File:Kirkjufell, Iceland (Unsplash LoKG7kKx7Zc).jpg",
+        "Steven Diaz",
+        "CC0 1.0",
+        "https://creativecommons.org/publicdomain/zero/1.0/",
+        0.50,
+        0.42,
+    ),
+    Sample(
+        "zhangjiajie",
+        "Zhangjiajie",
+        "张家界",
+        "File:Zhangjiajie National Forest Park.jpg",
+        "Kuruman",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.40,
+    ),
+    Sample(
+        "plitvice-lakes",
+        "Plitvice Lakes",
+        "十六湖",
+        "File:Croatia - Plitvice Lakes National Park.jpg",
+        "5snake5",
+        "CC0 1.0",
+        "https://creativecommons.org/publicdomain/zero/1.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "yosemite-meadow",
+        "Yosemite Meadow",
+        "优胜美地",
+        "File:Yosemite meadows 2004-09-04.jpg",
+        "Jon Sullivan",
+        "Public domain",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+        0.50,
+        0.42,
+    ),
+    Sample(
+        "autumn-forest",
+        "Autumn Forest",
+        "红叶森林",
+        "File:Autumn forest in Nasu (52509047792).jpg",
+        "Raita Futo",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "aurora-night",
+        "Aurora",
+        "极光",
+        "File:Aurora borealis substorm at Brosmetinden Kvaløya Tromsø by Alshemal Norway (September 2025).jpg",
+        "Alshemal Norway",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        0.50,
+        0.35,
+    ),
+    Sample(
+        "lavender-fields",
+        "Lavender Fields",
+        "薰衣草田",
+        "File:Lavender field at the foot of the Alps, Provence, France (51695209778).jpg",
+        "dronepicr",
+        "CC BY 2.0",
+        "https://creativecommons.org/licenses/by/2.0/",
+        0.50,
+        0.45,
+    ),
+    Sample(
+        "ha-long-bay",
+        "Ha Long Bay",
+        "下龙湾",
+        "File:View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg",
+        "Jakub Hałun",
+        "CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        0.50,
+        0.40,
+    ),
 ]
 
 
-def source_url(sample_id: str) -> str:
-    return f"{S3}/{sample_id}.svg"
+def file_page_url(title: str) -> str:
+    return "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
 
 
-def packbits(data: bytes) -> bytes:
-    out = bytearray()
-    i = 0
-    n = len(data)
-    while i < n:
-        if i + 1 < n and data[i] == data[i + 1]:
-            run = 2
-            while i + run < n and data[i] == data[i + run] and run < 128:
-                run += 1
-            out.append(257 - run)
-            out.append(data[i])
-            i += run
-        else:
-            j = i
-            while j < n:
-                if j + 1 < n and data[j] == data[j + 1]:
-                    break
-                if j - i >= 128:
-                    break
-                j += 1
-            length = j - i
-            out.append(length - 1)
-            out.extend(data[i:j])
-            i = j
-    return bytes(out)
+def cache_name(title: str) -> str:
+    import re
+
+    slug = title.replace("File:", "")
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "_", slug)
+    return slug[:120]
 
 
-def rle_channel(plane: bytes, width: int, height: int) -> bytes:
-    rows = []
-    packed = []
+def predict_plane(plane: bytes, width: int, height: int) -> bytes:
+    out = bytearray(plane)
     for y in range(height):
-        row = packbits(plane[y * width : (y + 1) * width])
-        rows.append(len(row))
-        packed.append(row)
-    out = bytearray(struct.pack(">H", 1))  # RLE
-    out.extend(struct.pack(">" + "H" * height, *rows))
-    out.extend(b"".join(packed))
+        row = memoryview(out)[y * width : (y + 1) * width]
+        for i in range(width - 1, 0, -1):
+            row[i] = (row[i] - row[i - 1]) & 0xFF
     return bytes(out)
+
+
+def zip_channel(plane: bytes, width: int, height: int) -> bytes:
+    packed = zlib.compress(predict_plane(plane, width, height), 9)
+    return struct.pack(">H", 3) + packed
+
+
+def zip_planes(planes: list[bytes], width: int, height: int) -> bytes:
+    buf = bytearray()
+    for plane in planes:
+        buf.extend(predict_plane(plane, width, height))
+    return struct.pack(">H", 3) + zlib.compress(bytes(buf), 9)
+
+
+def jpeg_bytes(img: Image.Image, quality: int) -> bytes:
+    if img.mode != "RGB":
+        img = img.convert("RGB")
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=quality, optimize=True, subsampling=2)
+    return buf.getvalue()
+
+
+def jpeg_channel(data: bytes) -> bytes:
+    return struct.pack(">H", COMPRESSION_JPEG) + data
 
 
 def pascal_name(name: str) -> bytes:
@@ -144,87 +362,79 @@ def luni_block(name: str) -> bytes:
     return b"8BIM" + b"luni" + struct.pack(">I", len(payload)) + payload
 
 
-def tight_rgba(img: Image.Image) -> tuple[int, int, int, int, Image.Image] | None:
-    if img.mode != "RGBA":
-        img = img.convert("RGBA")
-    alpha = img.getchannel("A")
-    bbox = alpha.getbbox()
-    if not bbox:
-        return None
-    l, t, r, b = bbox
-    return l, t, r - l, b - t, img.crop(bbox)
+def cover_crop(im: Image.Image, tw: int, th: int, focus_x: float, focus_y: float) -> Image.Image:
+    im = im.convert("RGB")
+    sw, sh = im.size
+    scale = max(tw / sw, th / sh)
+    nw = max(tw, int(round(sw * scale)))
+    nh = max(th, int(round(sh * scale)))
+    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    left = int(round((nw - tw) * focus_x))
+    top = int(round((nh - th) * focus_y))
+    left = max(0, min(left, nw - tw))
+    top = max(0, min(top, nh - th))
+    return im.crop((left, top, left + tw, top + th))
 
 
-def split_planes(img: Image.Image) -> tuple[bytes, bytes, bytes, bytes]:
-    if img.mode != "RGBA":
-        img = img.convert("RGBA")
-    r, g, b, a = img.split()
-    return r.tobytes(), g.tobytes(), b.tobytes(), a.tobytes()
+def paper_color(im: Image.Image) -> tuple[int, int, int]:
+    small = im.resize((16, 24), Image.Resampling.BOX)
+    raw = small.tobytes()
+    n = len(raw) // 3
+    r = sum(raw[i] for i in range(0, len(raw), 3)) // n
+    g = sum(raw[i] for i in range(1, len(raw), 3)) // n
+    b = sum(raw[i] for i in range(2, len(raw), 3)) // n
+    # Nudge toward a muted placeholder so the loading card stays calm.
+    return ((r * 4 + 128) // 5, (g * 4 + 128) // 5, (b * 4 + 128) // 5)
 
 
-@dataclass
-class Layer:
-    name: str
-    image: Image.Image
-    left: int = 0
-    top: int = 0
+def write_layer_record(name: str, channels: list[tuple[int, bytes]], top: int, left: int, bottom: int, right: int) -> tuple[bytes, bytes]:
+    extra = luni_block(name)
+    name_bytes = pascal_name(name)
+    extra_data = struct.pack(">I", 0) + struct.pack(">I", 0) + name_bytes + extra
+    rec = b""
+    rec += struct.pack(">iiii", top, left, bottom, right)
+    rec += struct.pack(">H", len(channels))
+    for cid, data in channels:
+        rec += struct.pack(">hI", cid, len(data))
+    rec += b"8BIM" + b"norm"
+    rec += struct.pack(">BBBB", 255, 0, 0, 0)
+    rec += struct.pack(">I", len(extra_data))
+    rec += extra_data
+    body = b"".join(data for _, data in channels)
+    return rec, body
 
 
-def write_psd(path: Path, layers: list[Layer], composite: Image.Image) -> int:
-    if composite.mode != "RGB":
-        bg = Image.new("RGB", composite.size, (255, 255, 255))
-        if composite.mode == "RGBA":
-            bg.paste(composite, mask=composite.split()[-1])
-            composite = bg
-        else:
-            composite = composite.convert("RGB")
-    width, height = composite.size
+def write_psd(path: Path, photo: Image.Image, paper: tuple[int, int, int], jpeg: bytes) -> int:
+    if photo.mode != "RGB":
+        photo = photo.convert("RGB")
+    width, height = photo.size
     assert (width, height) == (W, H)
 
-    prepared: list[tuple[str, int, int, int, int, Image.Image]] = []
-    for layer in layers:
-        img = layer.image
-        if img.mode != "RGBA":
-            img = img.convert("RGBA")
-        if img.size == (W, H) and (layer.left, layer.top) == (0, 0):
-            tight = tight_rgba(img)
-            if tight is None:
-                continue
-            l, t, w, h, crop = tight
-        else:
-            l, t, w, h, crop = layer.left, layer.top, img.width, img.height, img
-            if w <= 0 or h <= 0:
-                continue
-        prepared.append((layer.name, l, t, w, h, crop))
+    pr = bytes([paper[0]]) * (width * height)
+    pg = bytes([paper[1]]) * (width * height)
+    pb = bytes([paper[2]]) * (width * height)
+    paper_ch = [
+        (0, zip_channel(pr, width, height)),
+        (1, zip_channel(pg, width, height)),
+        (2, zip_channel(pb, width, height)),
+    ]
+    # Photo RGB is one color JPEG on channel 0; 1 and 2 are empty JPEG stubs
+    # (the PhotoCraft importer expands the color JPEG across R, G and B).
+    photo_jpeg = jpeg_channel(jpeg)
+    photo_ch = [
+        (0, photo_jpeg),
+        (1, struct.pack(">H", COMPRESSION_JPEG)),
+        (2, struct.pack(">H", COMPRESSION_JPEG)),
+    ]
 
     layer_records = bytearray()
     channel_data = bytearray()
-    for name, l, t, w, h, crop in prepared:
-        r, g, b, a = split_planes(crop)
-        ch = [
-            (-1, rle_channel(a, w, h)),
-            (0, rle_channel(r, w, h)),
-            (1, rle_channel(g, w, h)),
-            (2, rle_channel(b, w, h)),
-        ]
-        extra = luni_block(name)
-        name_bytes = pascal_name(name)
-        extra_data = struct.pack(">I", 0) + struct.pack(">I", 0) + name_bytes + extra
-        rec = b""
-        rec += struct.pack(">iiii", t, l, t + h, l + w)
-        rec += struct.pack(">H", 4)
-        for cid, data in ch:
-            rec += struct.pack(">hI", cid, len(data))
-        rec += b"8BIM" + b"norm"
-        rec += struct.pack(">BBBB", 255, 0, 0, 0)
-        rec += struct.pack(">I", len(extra_data))
-        rec += extra_data
+    for name, chans in (("Paper", paper_ch), ("Photo", photo_ch)):
+        rec, body = write_layer_record(name, chans, 0, 0, height, width)
         layer_records += rec
-        for _, data in ch:
-            channel_data += data
+        channel_data += body
 
-    layer_count = len(prepared)
-    layer_info_body = struct.pack(">h", layer_count) + layer_records + channel_data
+    layer_info_body = struct.pack(">h", 2) + layer_records + channel_data
     if len(layer_info_body) % 2:
         layer_info_body += b"\x00"
     layer_info = struct.pack(">I", len(layer_info_body)) + layer_info_body
@@ -234,303 +444,254 @@ def write_psd(path: Path, layers: list[Layer], composite: Image.Image) -> int:
 
     res_data = struct.pack(">IHH IHH", 72 << 16, 1, 1, 72 << 16, 1, 1)
     res_block = b"8BIM" + struct.pack(">H", 1005) + b"\x00\x00" + struct.pack(">I", len(res_data)) + res_data
-    if len(res_data) % 2:
-        res_block += b"\x00"
     resources = struct.pack(">I", len(res_block)) + res_block
 
-    cr, cg, cb = composite.split()
-    comp = bytearray(struct.pack(">H", 1))
-    row_lens = []
-    packed_rows = []
-    for plane in (cr.tobytes(), cg.tobytes(), cb.tobytes()):
-        for y in range(height):
-            packed = packbits(plane[y * width : (y + 1) * width])
-            row_lens.append(len(packed))
-            packed_rows.append(packed)
-    comp.extend(struct.pack(">" + "H" * (height * 3), *row_lens))
-    comp.extend(b"".join(packed_rows))
+    # Merged preview is the same JPEG so a flattened fallback still looks right.
+    merged = jpeg_channel(jpeg)
 
     header = b"8BPS" + struct.pack(">H", 1) + b"\x00" * 6
     header += struct.pack(">HIIHH", 3, height, width, 8, 3)
     color_mode = struct.pack(">I", 0)
-
-    data = header + color_mode + resources + layer_mask_section + bytes(comp)
+    data = header + color_mode + resources + layer_mask_section + merged
     path.write_bytes(data)
     return len(data)
 
 
-def find_rsvg() -> str:
-    for candidate in ("rsvg-convert", "/opt/homebrew/bin/rsvg-convert", "/usr/local/bin/rsvg-convert", "/usr/bin/rsvg-convert"):
-        path = shutil.which(candidate) if not candidate.startswith("/") else (candidate if Path(candidate).exists() else None)
-        if path:
-            return path
-    sys.exit("rsvg-convert is required (install librsvg)")
-
-
-def download(url: str, dest: Path) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
+def api(params: dict) -> dict:
+    query = dict(params)
+    query.setdefault("format", "json")
+    query.setdefault("formatversion", "2")
+    url = COMMONS_API + "?" + urllib.parse.urlencode(query)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = resp.read()
-        ctype = resp.headers.get("Content-Type", "")
-    if not data.startswith(b"<?xml") and not data.startswith(b"<svg") and b"<svg" not in data[:200]:
-        sys.exit(f"not an SVG at {url} (content-type {ctype}, {len(data)} bytes)")
-    dest.write_bytes(data)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
 
 
-def alpha_bbox(im: Image.Image, threshold: int = 16) -> tuple[int, int, int, int] | None:
-    if im.mode != "RGBA":
-        im = im.convert("RGBA")
-    mask = im.getchannel("A").point(lambda p, t=threshold: 255 if p >= t else 0)
-    return mask.getbbox()
+def fetch(url: str, dest: Path, tries: int = 4) -> int:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    last_err: Exception | None = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "image/jpeg,image/*"})
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = resp.read()
+            if len(data) < 10_000:
+                raise RuntimeError(f"too small: {len(data)} bytes from {url}")
+            tmp.write_bytes(data)
+            tmp.replace(dest)
+            return len(data)
+        except Exception as exc:  # noqa: BLE001 — retry then raise
+            last_err = exc
+            print(f"  retry {i + 1}: {exc}")
+            time.sleep(1.5 * (i + 1))
+    raise last_err or RuntimeError(f"download failed: {url}")
 
 
-def render_svg(rsvg: str, svg_path: Path) -> Image.Image:
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        png_path = Path(tmp.name)
-    try:
-        subprocess.run(
-            [rsvg, "-w", "800", "-a", "--background-color=none", "-o", str(png_path), str(svg_path)],
-            check=True,
-            capture_output=True,
-        )
-        im = Image.open(png_path).convert("RGBA")
-    finally:
-        png_path.unlink(missing_ok=True)
-    return im
+def ensure_sources() -> dict[str, dict]:
+    """Resolve a reasonably-sized download URL for each Commons file."""
+    titles = [s.commons_title for s in SAMPLES]
+    res = api(
+        {
+            "action": "query",
+            "titles": "|".join(titles),
+            "prop": "imageinfo",
+            "iiprop": "url|size|mime|extmetadata",
+            "iiurlwidth": DOWNLOAD_WIDTH,
+        }
+    )
+    pages = {p["title"]: p for p in res.get("query", {}).get("pages", [])}
+    info: dict[str, dict] = {}
+    for sample in SAMPLES:
+        page = pages.get(sample.commons_title)
+        if not page or page.get("missing") or not page.get("imageinfo"):
+            sys.exit(f"Commons title not found or missing imageinfo: {sample.commons_title}")
+        ii = page["imageinfo"][0]
+        url = ii.get("thumburl") or ii["url"].split("?")[0]
+        info[sample.id] = {
+            "page": file_page_url(sample.commons_title),
+            "original_url": ii["url"].split("?")[0],
+            "download_url": url,
+            "download_width": ii.get("thumbwidth") or ii["width"],
+            "download_height": ii.get("thumbheight") or ii["height"],
+            "width": ii["width"],
+            "height": ii["height"],
+        }
+    return info
 
 
-def svg_ink_colors(svg_path: Path) -> list[tuple[int, int, int]]:
-    """Solid fill colors declared in the SVG (Open Doodles are two or three inks)."""
-    import re
-
-    svg_text = svg_path.read_text(encoding="utf-8")
-    found: list[tuple[int, int, int]] = []
-    seen: set[tuple[int, int, int]] = set()
-    for raw in re.findall(r"fill=[\"\']#([0-9A-Fa-f]{3,8})[\"\']", svg_text):
-        if len(raw) == 3:
-            raw = "".join(ch * 2 for ch in raw)
-        elif len(raw) == 4:
-            raw = "".join(ch * 2 for ch in raw[:3])
-        elif len(raw) == 8:
-            raw = raw[:6]
-        if len(raw) != 6:
-            continue
-        rgb = (int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16))
-        if rgb not in seen:
-            seen.add(rgb)
-            found.append(rgb)
-    if not found:
-        found = [(0, 0, 0), (255, 86, 120)]
-    return found
-
-
-def snap_to_inks(art: Image.Image, inks: list[tuple[int, int, int]], alpha_cut: int = 64) -> Image.Image:
-    """Restore crisp vector fills after rasterization.
-
-    librsvg anti-aliases edges into many mid-tones, which inflate RLE size past
-    the 100 KB budget. Snapping each opaque pixel to the SVG's own ink colors
-    recovers the original flat fills and keeps every 300 x 400 PSD under budget.
-    """
-    art = art.convert("RGBA")
-    src = art.tobytes()
-    out = bytearray(len(src))
-    for i in range(0, len(src), 4):
-        r, g, b, a = src[i], src[i + 1], src[i + 2], src[i + 3]
-        if a < alpha_cut:
-            continue
-        best = inks[0]
-        best_d = 1 << 30
-        for ir, ig, ib in inks:
-            d = (r - ir) * (r - ir) + (g - ig) * (g - ig) + (b - ib) * (b - ib)
-            if d < best_d:
-                best_d = d
-                best = (ir, ig, ib)
-        # Pale fringe against the paper is not ink; leave it transparent.
-        pale = r + g + b
-        if best_d > 80 * 80 and pale > 480:
-            continue
-        out[i], out[i + 1], out[i + 2], out[i + 3] = best[0], best[1], best[2], 255
-    return Image.frombytes("RGBA", art.size, bytes(out))
-
-
-def fit_artwork(im: Image.Image, inks: list[tuple[int, int, int]]) -> tuple[Image.Image, int, int]:
-    bbox = alpha_bbox(im)
-    if not bbox:
-        sys.exit("rendered SVG was fully transparent")
-    cropped = im.crop(bbox)
-    max_w = int(W * (1 - 2 * MARGIN))
-    max_h = int(H * (1 - 2 * MARGIN))
-    cw, ch = cropped.size
-    scale = min(max_w / cw, max_h / ch)
-    nw = max(1, round(cw * scale))
-    nh = max(1, round(ch * scale))
-    fitted = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
-    fitted = snap_to_inks(fitted, inks)
-    tight = alpha_bbox(fitted, threshold=1)
-    if tight:
-        l, t, r, b = tight
-        fitted = fitted.crop(tight)
-        x = (W - nw) // 2 + l
-        y = (H - nh) // 2 + t
-        return fitted, x, y
-    x = (W - nw) // 2
-    y = (H - nh) // 2
-    return fitted, x, y
-
-
-def compose(sample: Sample, artwork: Image.Image, x: int, y: int) -> tuple[list[Layer], Image.Image]:
-    paper = Image.new("RGBA", (W, H), sample.paper + (255,))
-    art_full = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    art_full.paste(artwork, (x, y), artwork)
-    composite = Image.new("RGB", (W, H), sample.paper)
-    composite.paste(artwork.convert("RGB"), (x, y), artwork)
-    layers = [
-        Layer("Paper", paper, 0, 0),
-        Layer("Artwork", artwork, x, y),
-    ]
-    return layers, composite
-
-
-def write_readme(sizes: dict[str, tuple[int, int]]) -> None:
+def write_readme(rows: list[dict]) -> None:
     lines = [
         "# Home sample PSDs",
         "",
-        "Twenty small layered sample documents shown as cards on the SimplePhoto start",
-        "screen (300 × 400 px, RGB, under 100 KB each), plus a matching PNG thumbnail",
+        "Twenty wallpaper / landscape photographs shown as cards on the SimplePhoto",
+        "start screen (720 × 1080 px, RGB, layered), plus a matching JPEG thumbnail",
         f"({THUMB_W} × {THUMB_H}) used by the start-screen cards. The thumbnails are",
         "loaded from this same-origin folder at runtime; they are not packed into the",
         "WASM binary, and the extension does not fetch them from the network.",
         "",
-        "Regenerated by `scripts/generate-sample-psds.py`, which downloads the official",
-        "Open Doodles SVGs and composites each illustration onto a paper layer.",
+        "Regenerated by `scripts/generate-sample-psds.py`, which downloads the source",
+        "photographs from [Wikimedia Commons](https://commons.wikimedia.org/) and",
+        "cover-crops them to 720 × 1080 (2:3). Pinterest pins are not used: they are",
+        "typically copyrighted, and that board is not clearly owned by this project.",
         "",
         "## License",
         "",
-        f"Illustrations are **{COLLECTION}** by **{AUTHOR}**, released under",
-        f"[{LICENSE}]({LICENSE_URL}). The author's site ({SITE}) states they are free",
-        "for commercial and personal use and that credit is not required. Credit is",
-        "given here anyway so redistributors of this Chrome extension can see the",
-        "source of every file.",
+        "Every file is CC0, public domain, or CC BY (2.0 / 3.0 / 4.0). CC BY-SA and",
+        "CC BY-NC works were skipped. CC BY files require attribution; the author,",
+        "Commons file page, and license are listed below and in `NOTICE`.",
         "",
-        "unDraw was considered as a source but was not used: its license does not",
-        "allow redistributing the illustrations in a pack.",
+        "## Encoding",
+        "",
+        "Each PSD has two layers: **Paper** (a muted average of the crop, stored with",
+        "ZIP prediction) and **Photo** (the cover-cropped photograph). The Photo layer",
+        "and the merged composite store a baseline JPEG (quality 85) under compression",
+        "method 8, which the PhotoCraft importer decodes. This is not a standard Adobe",
+        "PSD compression method; Photoshop may not display the photograph. Standard",
+        "ZIP / ZipPrediction of a 720 × 1080 photo is typically 0.8–2 MB per RGB copy,",
+        "which would overflow the extension zip's 40 MiB soft budget. The old 100 KB",
+        "per-PSD cap was for flat SVG / typographic art and is not applied here.",
         "",
         "## Catalog",
         "",
-        "| File | English | 中文 | Source SVG | License | PSD | PNG |",
-        "| --- | --- | --- | --- | --- | ---: | ---: |",
+        "| File | English | 中文 | Author | License | Source | PSD | JPEG |",
+        "| --- | --- | --- | --- | --- | --- | ---: | ---: |",
     ]
-    for sample in SAMPLES:
-        psd_n, png_n = sizes[sample.id]
-        url = source_url(sample.id)
+    for row in rows:
+        s: Sample = row["sample"]
         lines.append(
-            f"| `{sample.id}.psd` / `{sample.id}.png` | {sample.name} | {sample.name_zh} "
-            f"| [{sample.id}.svg]({url}) | {LICENSE} | {psd_n:,} B | {png_n:,} B |"
+            f"| `{s.id}.psd` / `{s.id}.jpg` | {s.name} | {s.name_zh} "
+            f"| {s.author} | [{s.license}]({s.license_url}) "
+            f"| [{s.commons_title.removeprefix('File:')}]({row['page']}) "
+            f"| {row['psd']:,} B | {row['thumb']:,} B |"
         )
-    lines.extend(
-        [
-            "",
-            "## Layers",
-            "",
-            "Each PSD has two layers: **Paper** (a solid tinted background) and **Artwork**",
-            "(the downloaded illustration, cropped to its ink and fitted with a 10% margin).",
-            "After rasterizing the SVG, opaque pixels are snapped back to the file's own",
-            "fill colors so the doodle stays crisp and each PSD stays under 100 KB.",
-            "",
-        ]
-    )
+    lines.extend(["", ""])
     OUT.joinpath("README.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_notice() -> None:
-    body = f"""Third-party notices for SimplePhoto
+def write_notice(rows: list[dict]) -> None:
+    body = """Third-party notices for SimplePhoto
 ==================================
 
-The Home-screen sample illustrations in `extension/samples/` are Open Doodles
-by {AUTHOR} ({SITE}), downloaded from {S3}/
-and packaged as layered PSD documents with PNG thumbnails.
+The Home-screen sample photographs in `extension/samples/` are landscape /
+wallpaper photos from Wikimedia Commons, cover-cropped to 720 × 1080 and
+packaged as layered PSD documents with JPEG thumbnails. Pinterest content
+is not included.
 
-  Collection : {COLLECTION}
-  Author     : {AUTHOR}
-  License    : {LICENSE}
-  License URI: {LICENSE_URL}
-
-The author's site states the doodles are free for commercial and personal use
-and that credit is not required. Attribution is included here for every
-shipped file.
+Each file's author, source page, and license are listed below. Works under
+CC BY require attribution; credit is given for every file, including CC0
+and public-domain photographs.
 
 """
-    for sample in SAMPLES:
-        body += f"  {sample.id}.psd / {sample.id}.png\n"
-        body += f"    Source : {source_url(sample.id)}\n"
-        body += f"    Author : {AUTHOR}\n"
-        body += f"    License: {LICENSE}\n\n"
+    for row in rows:
+        s: Sample = row["sample"]
+        body += f"  {s.id}.psd / {s.id}.jpg\n"
+        body += f"    Title  : {s.commons_title.removeprefix('File:')}\n"
+        body += f"    Author : {s.author}\n"
+        body += f"    Source : {row['page']}\n"
+        body += f"    Media  : {row['original_url']}\n"
+        body += f"    License: {s.license}\n"
+        body += f"    License URI: {s.license_url}\n\n"
     NOTICE.write_text(body, encoding="utf-8")
+    EXT_NOTICE.write_text(body, encoding="utf-8")
 
 
-def write_sources_json() -> None:
-    # Kept next to the script's cache docs; the committed record is README + NOTICE.
+def write_sources_json(rows: list[dict]) -> None:
     payload = {
-        "collection": COLLECTION,
-        "author": AUTHOR,
-        "license": LICENSE,
-        "license_url": LICENSE_URL,
-        "site": SITE,
+        "canvas": [W, H],
+        "thumb": [THUMB_W, THUMB_H],
+        "jpeg_quality": JPEG_QUALITY,
+        "compression": "jpeg-8",
         "samples": [
             {
-                "id": s.id,
-                "name": s.name,
-                "name_zh": s.name_zh,
-                "source": source_url(s.id),
-                "paper": list(s.paper),
+                "id": row["sample"].id,
+                "name": row["sample"].name,
+                "name_zh": row["sample"].name_zh,
+                "author": row["sample"].author,
+                "license": row["sample"].license,
+                "license_url": row["sample"].license_url,
+                "commons_title": row["sample"].commons_title,
+                "source": row["page"],
+                "media": row["original_url"],
+                "paper": list(row["paper"]),
+                "psd_bytes": row["psd"],
+                "thumb_bytes": row["thumb"],
             }
-            for s in SAMPLES
+            for row in rows
         ],
     }
     (OUT / "sources.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def write_rust_catalog(rows: list[dict]) -> None:
+    lines = ["/// The twenty shipped sample PSDs, in card order after the open card.", "pub const SAMPLES: &[Sample] = &["]
+    for row in rows:
+        s: Sample = row["sample"]
+        r, g, b = row["paper"]
+        lines.append(
+            f'    Sample {{ id: "{s.id}", name: "{s.name}", detail: "720 × 1080 px", paper: [{r}, {g}, {b}] }},'
+        )
+    lines.append("];")
+    path = ROOT / ".cache" / "home_samples_catalog.rs"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote Rust catalog snippet to {path}")
+
+
 def main() -> None:
-    rsvg = find_rsvg()
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # Remove previous sample rasters so leftover procedural PSDs cannot ship.
-    for pattern in ("*.psd", "*.png", "sources.json"):
+    for pattern in ("*.psd", "*.png", "*.jpg", "sources.json"):
         for old in OUT.glob(pattern):
             old.unlink()
 
-    sizes: dict[str, tuple[int, int]] = {}
+    print("resolving Wikimedia Commons download URLs…")
+    sources = ensure_sources()
+    rows: list[dict] = []
     for sample in SAMPLES:
-        svg = CACHE / f"{sample.id}.svg"
-        url = source_url(sample.id)
-        if not svg.exists() or svg.stat().st_size < 100:
-            print(f"download {url}")
-            download(url, svg)
+        src = sources[sample.id]
+        dest = CACHE / cache_name(sample.commons_title)
+        if dest.exists() and dest.stat().st_size > 10_000:
+            print(f"cached  {dest.name} ({dest.stat().st_size} bytes)")
         else:
-            print(f"cached  {svg.name} ({svg.stat().st_size} bytes)")
-        im = render_svg(rsvg, svg)
-        inks = svg_ink_colors(svg)
-        artwork, x, y = fit_artwork(im, inks)
-        layers, composite = compose(sample, artwork, x, y)
+            print(f"download {src['download_url']}")
+            fetch(src["download_url"], dest)
+            print(f"  saved {dest.stat().st_size} bytes")
+        im = Image.open(dest)
+        crop = cover_crop(im, W, H, sample.focus_x, sample.focus_y)
+        paper = paper_color(crop)
+        jpeg = jpeg_bytes(crop, JPEG_QUALITY)
         psd_path = OUT / f"{sample.id}.psd"
-        png_path = OUT / f"{sample.id}.png"
-        size = write_psd(psd_path, layers, composite)
-        thumb = composite.resize((THUMB_W, THUMB_H), Image.Resampling.LANCZOS)
-        thumb.save(png_path, format="PNG", optimize=True)
-        png_n = png_path.stat().st_size
-        sizes[sample.id] = (size, png_n)
-        flag = " OK" if size < MAX_PSD else " OVERSIZE"
-        print(f"  {sample.id}.psd {size} B  {sample.id}.png {png_n} B{flag}")
-        if size >= MAX_PSD:
-            sys.exit(f"{psd_path} is {size} bytes, over the 100 KB budget")
+        thumb_path = OUT / f"{sample.id}.jpg"
+        size = write_psd(psd_path, crop, paper, jpeg)
+        thumb = crop.resize((THUMB_W, THUMB_H), Image.Resampling.LANCZOS)
+        thumb.save(thumb_path, format="JPEG", quality=THUMB_QUALITY, optimize=True, subsampling=2)
+        thumb_n = thumb_path.stat().st_size
+        flag = "" if size < SOFT_PSD_CAP else f"  (over historical {SOFT_PSD_CAP} B cap)"
+        print(f"  {sample.id}.psd {size} B  {sample.id}.jpg {thumb_n} B  jpeg {len(jpeg)} B{flag}")
+        rows.append(
+            {
+                "sample": sample,
+                "paper": paper,
+                "psd": size,
+                "thumb": thumb_n,
+                "page": src["page"],
+                "original_url": src["original_url"],
+            }
+        )
 
-    write_readme(sizes)
-    write_notice()
-    write_sources_json()
-    max_psd = max(v[0] for v in sizes.values())
-    print(f"wrote {len(SAMPLES)} samples to {OUT} (max PSD {max_psd} B)")
+    write_readme(rows)
+    write_notice(rows)
+    write_sources_json(rows)
+    write_rust_catalog(rows)
+    psd_sizes = [r["psd"] for r in rows]
+    thumb_sizes = [r["thumb"] for r in rows]
+    print(
+        f"wrote {len(SAMPLES)} samples to {OUT} "
+        f"(PSD min {min(psd_sizes)} B, max {max(psd_sizes)} B, "
+        f"sum {sum(psd_sizes) + sum(thumb_sizes)} B)"
+    )
 
 
 if __name__ == "__main__":

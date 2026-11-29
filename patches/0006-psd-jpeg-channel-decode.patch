@@ -1,0 +1,148 @@
+diff --git a/crates/io/src/psd_import.rs b/crates/io/src/psd_import.rs
+index aaf59c068..22bfcf6f6 100644
+--- a/crates/io/src/psd_import.rs
++++ b/crates/io/src/psd_import.rs
+@@ -195,6 +195,65 @@ struct Placement {
+     warp: Option<photocraft_geom::warp::Warp>,
+ }
+ 
++/// Non-standard PSD compression used by SimplePhoto's bundled landscape samples: a baseline
++/// JPEG of the RGB image (one color stream, not planar). Adobe Photoshop may not decode it.
++const COMPRESSION_JPEG: u16 = 8;
++
++fn is_jpeg_payload(data: &[u8]) -> bool {
++    data.starts_with(&[0xFF, 0xD8])
++}
++
++fn jpeg_payload(ch: &craft_psd::ChannelData) -> Option<Vec<u8>> {
++    let compression = ch.compression?;
++    if compression.as_u16() != COMPRESSION_JPEG {
++        return None;
++    }
++    let data = ch.encoded().ok()?;
++    is_jpeg_payload(&data).then(|| data.into_owned())
++}
++
++fn jpeg_merged_payload(file: &PsdFile) -> Option<Vec<u8>> {
++    if file.image_data.compression.as_u16() != COMPRESSION_JPEG {
++        return None;
++    }
++    let data = file.image_data.encoded().ok()?;
++    is_jpeg_payload(&data).then(|| data.into_owned())
++}
++
++fn decode_jpeg_rgb(bytes: &[u8], width: usize, height: usize) -> craft_psd::Result<(Vec<u8>, Vec<u8>, Vec<u8>)> {
++    let img = photocraft_codecs::decode_with(bytes, &photocraft_codecs::DecodeOptions::default())
++        .map_err(|error| craft_psd::PsdError::Invalid(format!("jpeg: {error}")))?;
++    let rgba = img.convert(photocraft_codecs::ChannelLayout::Rgba, photocraft_codecs::SampleType::U8);
++    if rgba.width() as usize != width || rgba.height() as usize != height {
++        return Err(craft_psd::PsdError::Invalid(format!("jpeg size {}x{} != {width}x{height}", rgba.width(), rgba.height())));
++    }
++    let data = rgba.data();
++    let n = width.checked_mul(height).ok_or_else(|| craft_psd::PsdError::Invalid("jpeg plane overflow".into()))?;
++    if data.len() != n * 4 {
++        return Err(craft_psd::PsdError::Invalid("jpeg decode was not RGBA8".into()));
++    }
++    let mut red = vec![0u8; n];
++    let mut green = vec![0u8; n];
++    let mut blue = vec![0u8; n];
++    for i in 0..n {
++        red[i] = data[i * 4];
++        green[i] = data[i * 4 + 1];
++        blue[i] = data[i * 4 + 2];
++    }
++    Ok((red, green, blue))
++}
++
++fn decode_merged_jpeg(file: &PsdFile, bytes: &[u8]) -> craft_psd::Result<Vec<u8>> {
++    let width = file.header.width as usize;
++    let height = file.header.height as usize;
++    let (red, green, blue) = decode_jpeg_rgb(bytes, width, height)?;
++    let mut out = Vec::with_capacity(red.len() * 3);
++    out.extend_from_slice(&red);
++    out.extend_from_slice(&green);
++    out.extend_from_slice(&blue);
++    Ok(out)
++}
++
+ impl Ctx<'_> {
+     fn allocation_failed(&mut self, error: impl std::fmt::Display) {
+         let message = format!("PSD pixel allocation failed: {error}");
+@@ -266,6 +325,9 @@ impl Ctx<'_> {
+         if r.is_empty() || r.size().is_err() || self.fatal_error.is_some() {
+             return Surface::new(self.fmt);
+         }
++        if let Some(surface) = self.try_jpeg_surface(rec, name) {
++            return surface;
++        }
+         let (w, h) = r.size().unwrap_or((0, 0));
+         let s = self.fmt.sample;
+         let (depth, version) = (self.file.header.depth, self.file.header.version);
+@@ -341,6 +403,57 @@ impl Ctx<'_> {
+         surf
+     }
+ 
++    /// A Photo layer whose RGB is a single color JPEG (compression 8). Green/blue may be empty
++    /// stubs; the JPEG is expanded across the three planes so the layer is not left black.
++    fn try_jpeg_surface(&mut self, rec: &LayerRecord, name: &str) -> Option<Surface> {
++        if self.fmt.sample != SampleType::U8 || self.fmt.mode != ColorMode::Rgb {
++            return None;
++        }
++        let r = rec.rect;
++        let (w, h) = r.size().ok()?;
++        let mut jpeg = None;
++        for id in 0..self.cc as i16 {
++            if let Some(ch) = rec.channel(id)
++                && let Some(bytes) = jpeg_payload(ch)
++            {
++                jpeg = Some(bytes);
++                break;
++            }
++        }
++        let jpeg = jpeg?;
++        let (red, green, blue) = match decode_jpeg_rgb(&jpeg, w, h) {
++            Ok(planes) => planes,
++            Err(error) => {
++                self.channel_failed(name, 0, &error);
++                return Some(Surface::new(self.fmt));
++            }
++        };
++        let s = self.fmt.sample;
++        let mut fill: Vec<Vec<u8>> = vec![zero_sample(s); self.cc];
++        fill.push(max_sample(s));
++        let mut invert = vec![self.cmyk; self.cc];
++        invert.push(false);
++        let mut surf = Surface::new(self.fmt);
++        for (b0, b1) in band_rows(r.top, h, w * (self.cc + 1) * s.bytes()) {
++            let refs = [Some(&red[b0 * w..b1 * w]), Some(&green[b0 * w..b1 * w]), Some(&blue[b0 * w..b1 * w]), None];
++            let bytes = match try_interleave(&refs, &fill, w * (b1 - b0), s, &invert) {
++                Ok(bytes) => bytes,
++                Err(error) => {
++                    self.allocation_failed(format!("layer \"{name}\": {error}"));
++                    return Some(Surface::new(self.fmt));
++                }
++            };
++            if let Err(error) = surf.try_write_interleaved(Rect::new(r.left, r.top + b0 as i32, r.right, r.top + b1 as i32), &bytes) {
++                self.allocation_failed(format!("layer \"{name}\": {error}"));
++                return Some(Surface::new(self.fmt));
++            }
++            photocraft_raster::scratch::give(bytes);
++        }
++        surf.prune();
++        surf.share_uniform_tiles(&mut self.uniform);
++        Some(surf)
++    }
++
+     /// Restores the selected user mask from its channel and metadata, recording an
+     /// integrity failure if the mask channel cannot be decoded.
+     fn record_mask(&mut self, rec: &LayerRecord, name: &str) -> Option<LayerMask> {
+@@ -1395,7 +1508,8 @@ fn decode_merged(
+     cx: &mut Ctx<'_>,
+ ) -> Option<Option<craft_psd::Result<Vec<u8>>>> {
+     if merged_needed(file) {
+-        let merged = decoded.unwrap_or_else(|| file.decode_merged());
++        let merged =
++            if let Some(bytes) = jpeg_merged_payload(file) { decode_merged_jpeg(file, &bytes) } else { decoded.unwrap_or_else(|| file.decode_merged()) };
+         if ctl.cancelled() {
+             return None;
+         }

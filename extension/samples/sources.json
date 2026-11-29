@@ -1,229 +1,374 @@
 {
-  "collection": "Open Doodles",
-  "author": "Pablo Stanley",
-  "license": "CC0 1.0 Universal",
-  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "site": "https://www.opendoodles.com/",
+  "canvas": [
+    720,
+    1080
+  ],
+  "thumb": [
+    240,
+    360
+  ],
+  "jpeg_quality": 85,
+  "compression": "jpeg-8",
   "samples": [
     {
-      "id": "reading",
-      "name": "Reading",
-      "name_zh": "阅读",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/reading.svg",
+      "id": "matterhorn-sunset",
+      "name": "Matterhorn Sunset",
+      "name_zh": "马特洪峰日落",
+      "author": "Sam Ferrara",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commons_title": "File:Matterhorn sunset 2016 (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMatterhorn_sunset_2016_%28Unsplash%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/2/21/Matterhorn_sunset_2016_%28Unsplash%29.jpg",
       "paper": [
-        247,
-        241,
-        230
-      ]
+        128,
+        104,
+        114
+      ],
+      "psd_bytes": 218522,
+      "thumb_bytes": 14590
     },
     {
-      "id": "sitting-reading",
-      "name": "Sitting Reading",
-      "name_zh": "坐读",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/sitting-reading.svg",
+      "id": "canyon-sunrise",
+      "name": "Canyon Sunrise",
+      "name_zh": "峡谷日出",
+      "author": "Grand Canyon NPS",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:Sunrise from Grand Canyon Village - 8349 (55121088440).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASunrise_from_Grand_Canyon_Village_-_8349_%2855121088440%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Sunrise_from_Grand_Canyon_Village_-_8349_%2855121088440%29.jpg",
       "paper": [
-        242,
-        236,
-        247
-      ]
+        118,
+        104,
+        107
+      ],
+      "psd_bytes": 441639,
+      "thumb_bytes": 22525
     },
     {
-      "id": "coffee",
-      "name": "Coffee",
-      "name_zh": "咖啡",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/coffee.svg",
+      "id": "moraine-lake",
+      "name": "Moraine Lake",
+      "name_zh": "梦莲湖",
+      "author": "Florian Fuchs",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "commons_title": "File:Lake Moraine-Banff National Park.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALake_Moraine-Banff_National_Park.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Lake_Moraine-Banff_National_Park.jpg",
       "paper": [
-        245,
-        232,
-        220
-      ]
+        115,
+        138,
+        137
+      ],
+      "psd_bytes": 328448,
+      "thumb_bytes": 18920
     },
     {
-      "id": "plant",
-      "name": "Plant",
-      "name_zh": "绿植",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/plant.svg",
+      "id": "desert-dunes",
+      "name": "Desert Dunes",
+      "name_zh": "沙漠沙丘",
+      "author": "Bureau of Land Management / Bob Wick",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:Utah Dunes Landscape - West Desert District.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AUtah_Dunes_Landscape_-_West_Desert_District.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Utah_Dunes_Landscape_-_West_Desert_District.jpg",
       "paper": [
-        232,
-        242,
-        230
-      ]
+        147,
+        136,
+        144
+      ],
+      "psd_bytes": 281492,
+      "thumb_bytes": 15771
     },
     {
-      "id": "meditating",
-      "name": "Meditating",
-      "name_zh": "冥想",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/meditating.svg",
+      "id": "milky-way",
+      "name": "Milky Way",
+      "name_zh": "银河",
+      "author": "Santa Monica Mountains National Recreation Area",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:Night Sky - Boney Mountain & Milky Way (11074300594).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ANight_Sky_-_Boney_Mountain_%26_Milky_Way_%2811074300594%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/6/60/Night_Sky_-_Boney_Mountain_%26_Milky_Way_%2811074300594%29.jpg",
       "paper": [
-        232,
-        240,
-        245
-      ]
+        116,
+        111,
+        118
+      ],
+      "psd_bytes": 326547,
+      "thumb_bytes": 12741
     },
     {
-      "id": "dancing",
-      "name": "Dancing",
-      "name_zh": "舞蹈",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/dancing.svg",
+      "id": "turquoise-beach",
+      "name": "Turquoise Beach",
+      "name_zh": "碧蓝海滩",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "commons_title": "File:Malapascua (island), Tropical beach, Turquoise water, Philippines.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMalapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Malapascua_%28island%29%2C_Tropical_beach%2C_Turquoise_water%2C_Philippines.jpg",
       "paper": [
-        252,
-        232,
-        236
-      ]
+        123,
+        162,
+        176
+      ],
+      "psd_bytes": 263649,
+      "thumb_bytes": 14280
     },
     {
-      "id": "loving",
-      "name": "Loving",
-      "name_zh": "相爱",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/loving.svg",
+      "id": "redwood-grove",
+      "name": "Redwood Grove",
+      "name_zh": "红杉林",
+      "author": "Brian Gratwicke",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Sequoia sempervirens Big Basin Redwoods State Park 1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASequoia_sempervirens_Big_Basin_Redwoods_State_Park_1.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/0/04/Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_1.jpg",
       "paper": [
-        252,
-        236,
-        240
-      ]
+        80,
+        80,
+        68
+      ],
+      "psd_bytes": 551700,
+      "thumb_bytes": 29791
     },
     {
-      "id": "float",
-      "name": "Floating",
-      "name_zh": "漂浮",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/float.svg",
+      "id": "seljalandsfoss",
+      "name": "Seljalandsfoss",
+      "name_zh": "塞里亚兰瀑布",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "commons_title": "File:Seljalandsfoss Waterfall, Iceland, 20240720 1500 3096.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ASeljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/8/84/Seljalandsfoss_Waterfall%2C_Iceland%2C_20240720_1500_3096.jpg",
       "paper": [
-        230,
-        240,
-        250
-      ]
+        118,
+        126,
+        132
+      ],
+      "psd_bytes": 229785,
+      "thumb_bytes": 14419
     },
     {
-      "id": "jumping",
-      "name": "Jumping",
-      "name_zh": "跳跃",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/jumping.svg",
+      "id": "rice-terraces",
+      "name": "Rice Terraces",
+      "name_zh": "梯田",
+      "author": "xiquinhosilva",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Hani Rice Terraces (53696485640).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AHani_Rice_Terraces_%2853696485640%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/5/56/Hani_Rice_Terraces_%2853696485640%29.jpg",
       "paper": [
-        255,
-        244,
-        220
-      ]
+        99,
+        117,
+        64
+      ],
+      "psd_bytes": 487242,
+      "thumb_bytes": 22689
     },
     {
-      "id": "swinging",
-      "name": "Swinging",
-      "name_zh": "荡秋千",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/swinging.svg",
+      "id": "cherry-bay",
+      "name": "Cherry Blossoms",
+      "name_zh": "樱花海湾",
+      "author": "Makoto_Lab",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "commons_title": "File:Miyagi-Landscape of cherry blossoms and Matsushima Bay-xl.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMiyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/9/94/Miyagi-Landscape_of_cherry_blossoms_and_Matsushima_Bay-xl.jpg",
       "paper": [
-        236,
-        246,
-        236
-      ]
+        122,
+        136,
+        152
+      ],
+      "psd_bytes": 556815,
+      "thumb_bytes": 24019
     },
     {
-      "id": "ice-cream",
-      "name": "Ice Cream",
-      "name_zh": "冰淇淋",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/ice-cream.svg",
+      "id": "antelope-canyon",
+      "name": "Antelope Canyon",
+      "name_zh": "羚羊峡谷",
+      "author": "Lucas Löffler",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:USA Antelope-Canyon.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AUSA_Antelope-Canyon.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/b/b5/USA_Antelope-Canyon.jpg",
       "paper": [
-        255,
-        236,
-        244
-      ]
+        159,
+        96,
+        61
+      ],
+      "psd_bytes": 241163,
+      "thumb_bytes": 15390
     },
     {
-      "id": "ballet",
-      "name": "Ballet",
-      "name_zh": "芭蕾",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/ballet.svg",
+      "id": "torres-del-paine",
+      "name": "Torres del Paine",
+      "name_zh": "百内国家公园",
+      "author": "amanderson2",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Lake Nordenskjoe with mountains Torres Del Paine National Park Chile.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Lake_Nordenskjoe_with_mountains_Torres_Del_Paine_National_Park_Chile.jpg",
       "paper": [
-        248,
-        236,
-        244
-      ]
+        135,
+        142,
+        145
+      ],
+      "psd_bytes": 373988,
+      "thumb_bytes": 21143
     },
     {
-      "id": "laying",
-      "name": "Reclining",
-      "name_zh": "倚躺",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/laying.svg",
+      "id": "kirkjufell",
+      "name": "Kirkjufell",
+      "name_zh": "教堂山",
+      "author": "Steven Diaz",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commons_title": "File:Kirkjufell, Iceland (Unsplash LoKG7kKx7Zc).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AKirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Kirkjufell%2C_Iceland_%28Unsplash_LoKG7kKx7Zc%29.jpg",
       "paper": [
-        245,
-        240,
-        232
-      ]
+        127,
+        122,
+        116
+      ],
+      "psd_bytes": 381048,
+      "thumb_bytes": 19641
     },
     {
-      "id": "strolling",
-      "name": "Strolling",
-      "name_zh": "散步",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/strolling.svg",
+      "id": "zhangjiajie",
+      "name": "Zhangjiajie",
+      "name_zh": "张家界",
+      "author": "Kuruman",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Zhangjiajie National Forest Park.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AZhangjiajie_National_Forest_Park.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/4/47/Zhangjiajie_National_Forest_Park.jpg",
       "paper": [
-        236,
-        244,
-        236
-      ]
+        113,
+        131,
+        140
+      ],
+      "psd_bytes": 320480,
+      "thumb_bytes": 17063
     },
     {
-      "id": "petting",
-      "name": "Petting",
-      "name_zh": "抚摸",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/petting.svg",
+      "id": "plitvice-lakes",
+      "name": "Plitvice Lakes",
+      "name_zh": "十六湖",
+      "author": "5snake5",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commons_title": "File:Croatia - Plitvice Lakes National Park.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ACroatia_-_Plitvice_Lakes_National_Park.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Croatia_-_Plitvice_Lakes_National_Park.jpg",
       "paper": [
-        244,
-        238,
-        230
-      ]
+        126,
+        128,
+        120
+      ],
+      "psd_bytes": 616142,
+      "thumb_bytes": 29882
     },
     {
-      "id": "levitate",
-      "name": "Levitating",
-      "name_zh": "悬浮",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/levitate.svg",
+      "id": "yosemite-meadow",
+      "name": "Yosemite Meadow",
+      "name_zh": "优胜美地",
+      "author": "Jon Sullivan",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "commons_title": "File:Yosemite meadows 2004-09-04.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AYosemite_meadows_2004-09-04.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/9/91/Yosemite_meadows_2004-09-04.jpg",
       "paper": [
-        232,
-        236,
-        250
-      ]
+        114,
+        118,
+        106
+      ],
+      "psd_bytes": 541070,
+      "thumb_bytes": 28091
     },
     {
-      "id": "unboxing",
-      "name": "Unboxing",
-      "name_zh": "拆箱",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/unboxing.svg",
+      "id": "autumn-forest",
+      "name": "Autumn Forest",
+      "name_zh": "红叶森林",
+      "author": "Raita Futo",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Autumn forest in Nasu (52509047792).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAutumn_forest_in_Nasu_%2852509047792%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Autumn_forest_in_Nasu_%2852509047792%29.jpg",
       "paper": [
-        255,
-        242,
-        224
-      ]
+        146,
+        105,
+        75
+      ],
+      "psd_bytes": 859788,
+      "thumb_bytes": 38781
     },
     {
-      "id": "groovy",
-      "name": "Groovy",
-      "name_zh": "律动",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/groovy.svg",
+      "id": "aurora-night",
+      "name": "Aurora",
+      "name_zh": "极光",
+      "author": "Alshemal Norway",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "commons_title": "File:Aurora borealis substorm at Brosmetinden Kvaløya Tromsø by Alshemal Norway (September 2025).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AAurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/1/17/Aurora_borealis_substorm_at_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway_%28September_2025%29.jpg",
       "paper": [
-        255,
-        236,
-        228
-      ]
+        72,
+        81,
+        80
+      ],
+      "psd_bytes": 428035,
+      "thumb_bytes": 15909
     },
     {
-      "id": "chilling",
-      "name": "Chilling",
-      "name_zh": "小憩",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/chilling.svg",
+      "id": "lavender-fields",
+      "name": "Lavender Fields",
+      "name_zh": "薰衣草田",
+      "author": "dronepicr",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "commons_title": "File:Lavender field at the foot of the Alps, Provence, France (51695209778).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3ALavender_field_at_the_foot_of_the_Alps%2C_Provence%2C_France_%2851695209778%29.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/8/81/Lavender_field_at_the_foot_of_the_Alps%2C_Provence%2C_France_%2851695209778%29.jpg",
       "paper": [
-        236,
-        244,
-        242
-      ]
+        157,
+        160,
+        170
+      ],
+      "psd_bytes": 446227,
+      "thumb_bytes": 20302
     },
     {
-      "id": "dog-jump",
-      "name": "Dog Jump",
-      "name_zh": "小狗",
-      "source": "https://opendoodles.s3-us-west-1.amazonaws.com/dog-jump.svg",
+      "id": "ha-long-bay",
+      "name": "Ha Long Bay",
+      "name_zh": "下龙湾",
+      "author": "Jakub Hałun",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "commons_title": "File:View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File%3AView_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg",
+      "media": "https://upload.wikimedia.org/wikipedia/commons/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg",
       "paper": [
-        255,
-        244,
-        228
-      ]
+        147,
+        155,
+        156
+      ],
+      "psd_bytes": 410048,
+      "thumb_bytes": 18439
     }
   ]
 }
