@@ -4,9 +4,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 EDITOR="$ROOT/extension/editor"
 # Soft budget: plan/06 originally suggested 28 MiB. Trunk release wasm grew with
 # the photocraft pin: ~29 MiB on 287352bf, ~30 MiB on 3d60ad01, ~37.6 MiB on
-# e0b1d8ff5 (updated pin). Allow 40 MiB wasm / 40 MiB zip
-# (still far below Chrome Web Store package limits).
-MAX_WASM=$((40 * 1024 * 1024))
+# e052eabf (0.1.7). Pin e0b1d8ff5 measures 81,953,436 bytes (~78.1 MiB) after
+# wasm-opt -Oz --converge (only ~1 KiB smaller than rustc wasm-release output).
+# Allow 80 MiB wasm / 40 MiB zip (the zip still compresses well; Chrome Web
+# Store package limits are much higher).
+MAX_WASM=$((80 * 1024 * 1024))
 MAX_ZIP=$((40 * 1024 * 1024))
 
 shopt -s nullglob
