@@ -133,7 +133,7 @@ index 90cac66d2..22f0eb2e5 100644
              continue;
          }
 diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
-index 58939b796..78c1787b8 100644
+index 58939b796..a6caa67e3 100644
 --- a/crates/ui-egui/src/canvas/start_screen/tests.rs
 +++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
 @@ -6,7 +6,7 @@ use egui_kittest::kittest::Queryable;
@@ -141,7 +141,7 @@ index 58939b796..78c1787b8 100644
  type H = Harness<'static, Box<PhotocraftApp>>;
  
 -const DROP_HINT: &str = "Drop an image or PSD anywhere to open it.";
-+const OPEN_CARD: &str = "+";
++const OPEN_CARD: &str = "Select an image or PSD file";
  
  fn harness() -> H {
      let app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
@@ -164,11 +164,11 @@ index 58939b796..78c1787b8 100644
      assert!(wide < 300.0, "a card is a card, not a share of the row: {wide}");
  }
 +
-+/// The Home screen's first card is the plus/open affordance; the nineteen sample documents follow it.
++/// The Home screen's first card is the upload/open affordance; the nineteen sample documents follow it.
 +#[test]
 +fn get_started_cards_include_the_open_card_and_samples() {
 +    let h = harness();
-+    assert!(h.query_all_by_label(OPEN_CARD).next().is_some(), "the first card is the plus/open affordance");
++    assert!(h.query_all_by_label(OPEN_CARD).next().is_some(), "the first card is the upload/open affordance");
 +    assert!(h.query_all_by_label("Get started").next().is_some(), "the sample section is titled");
 +    for sample in crate::home_samples::SAMPLES {
 +        assert!(h.query_all_by_label(sample.name).next().is_some(), "sample card {} ({}) is shown", sample.id, sample.name);
@@ -201,10 +201,10 @@ index 73bf19664..fa8585a94 100644
          if let Some(st) = self.open_doc(&path) {
 diff --git a/crates/ui-egui/src/home_samples.rs b/crates/ui-egui/src/home_samples.rs
 new file mode 100644
-index 000000000..de75c05c2
+index 000000000..fde86ccb6
 --- /dev/null
 +++ b/crates/ui-egui/src/home_samples.rs
-@@ -0,0 +1,421 @@
+@@ -0,0 +1,461 @@
 +//! Bundled Home-screen sample documents: the start screen's first card opens a file, the rest
 +//! fetch a same-origin sample PSD and open it through the web shell's inbox.
 +//!
@@ -285,10 +285,10 @@ index 000000000..de75c05c2
 +    SAMPLES.iter().find(|sample| sample.id == id)
 +}
 +
-+/// The Home template cards: the drop/open affordance, then each sample.
++/// The Home template cards: the open/upload affordance, then each sample.
 +pub fn templates() -> Vec<Template> {
 +    let mut cards = Vec::with_capacity(SAMPLES.len() + 1);
-+    cards.push(Template::new(OPEN_ID, "+", ""));
++    cards.push(Template::new(OPEN_ID, tl!("Select an image or PSD file"), ""));
 +    for sample in SAMPLES {
 +        request_thumb(sample.id);
 +        cards.push(Template::new(sample.id, tl!(sample.name), sample.detail));
@@ -453,24 +453,64 @@ index 000000000..de75c05c2
 +fn paint_open(c: &mut Raster) {
 +    c.fill([255, 255, 255]);
 +    let ink = [48, 48, 48];
-+    // A clear plus on white, square in pixels so it is not stretched on a 3:4 card.
++    // Upload glyph (arrow-up-from-tray) on white, square in pixels so it is not stretched on a 3:4 card.
 +    let short = c.w.min(c.h) as i32;
-+    let length = (short as f32 * 0.36).round() as i32;
-+    let thickness = (short as f32 * 0.07).round().max(3.0) as i32;
++    let mut stroke = (short as f32 * 0.055).round().max(3.0) as i32;
++    if stroke % 2 == 0 {
++        stroke += 1;
++    }
++    let icon_w = (short as f32 * 0.42).round() as i32;
++    let icon_h = (short as f32 * 0.46).round() as i32;
 +    let cx = c.w as i32 / 2;
 +    let cy = c.h as i32 / 2;
-+    let x0 = cx - length / 2;
-+    let y0 = cy - thickness / 2;
-+    for yy in y0..(y0 + thickness) {
-+        for xx in x0..(x0 + length) {
-+            c.put(xx, yy, ink);
++    let left = cx - icon_w / 2;
++    let top = cy - icon_h / 2;
++    let right = left + icon_w;
++    let bottom = top + icon_h;
++
++    // Tray: a U (left, bottom, right), occupying the lower part of the icon.
++    let tray_h = (icon_h as f32 * 0.38).round() as i32;
++    let tray_top = bottom - tray_h;
++    fill_bar(c, left, tray_top, stroke, tray_h, ink);
++    fill_bar(c, right - stroke, tray_top, stroke, tray_h, ink);
++    fill_bar(c, left, bottom - stroke, icon_w, stroke, ink);
++
++    // Arrow: shaft drops into the tray opening; a solid triangle is the head.
++    let head_h = (icon_h as f32 * 0.30).round().max(stroke as f32 * 2.0) as i32;
++    let head_w = (icon_w as f32 * 0.62).round() as i32;
++    fill_triangle(c, cx, top, cx - head_w / 2, top + head_h, cx + head_w / 2, top + head_h, ink);
++    let shaft_top = top + head_h - stroke;
++    let shaft_bot = tray_top + tray_h / 3;
++    fill_bar(c, cx - stroke / 2, shaft_top, stroke, (shaft_bot - shaft_top).max(stroke), ink);
++}
++
++fn fill_bar(c: &mut Raster, x: i32, y: i32, w: i32, h: i32, color: [u8; 3]) {
++    for yy in y..(y + h) {
++        for xx in x..(x + w) {
++            c.put(xx, yy, color);
 +        }
 +    }
-+    let x1 = cx - thickness / 2;
-+    let y1 = cy - length / 2;
-+    for yy in y1..(y1 + length) {
-+        for xx in x1..(x1 + thickness) {
-+            c.put(xx, yy, ink);
++}
++
++fn fill_triangle(c: &mut Raster, x1: i32, y1: i32, x2: i32, y2: i32, x3: i32, y3: i32, color: [u8; 3]) {
++    let min_x = x1.min(x2).min(x3);
++    let max_x = x1.max(x2).max(x3);
++    let min_y = y1.min(y2).min(y3);
++    let max_y = y1.max(y2).max(y3);
++    let area = (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)) as f32;
++    if area.abs() <= f32::EPSILON {
++        return;
++    }
++    for yy in min_y..=max_y {
++        for xx in min_x..=max_x {
++            let px = xx as f32 + 0.5;
++            let py = yy as f32 + 0.5;
++            let w1 = (px * (y2 as f32 - y3 as f32) + x2 as f32 * (y3 as f32 - py) + x3 as f32 * (py - y2 as f32)) / area;
++            let w2 = (px * (y3 as f32 - y1 as f32) + x3 as f32 * (y1 as f32 - py) + x1 as f32 * (py - y3 as f32)) / area;
++            let w3 = 1.0 - w1 - w2;
++            if w1 >= 0.0 && w2 >= 0.0 && w3 >= 0.0 {
++                c.put(xx, yy, color);
++            }
 +        }
 +    }
 +}
@@ -594,7 +634,7 @@ index 000000000..de75c05c2
 +    #[test]
 +    fn previews_are_opaque_and_three_by_four() {
 +        // Without a fetched JPEG the sample cards use a paper-colored placeholder;
-+        // the open card still paints its plus on white. Both stay opaque 3:4.
++        // the open card still paints its upload icon on white. Both stay opaque 3:4.
 +        for id in std::iter::once(OPEN_ID).chain(SAMPLES.iter().map(|s| s.id)) {
 +            let img = preview(id, 80);
 +            assert_eq!(img.width(), 60, "{id}");
@@ -603,7 +643,7 @@ index 000000000..de75c05c2
 +        }
 +        let open = preview(OPEN_ID, 80);
 +        assert!(open.pixels.iter().any(|c| *c == Color32::from_rgb(255, 255, 255)), "white background");
-+        assert!(open.pixels.iter().any(|c| *c == Color32::from_rgb(48, 48, 48)), "plus ink");
++        assert!(open.pixels.iter().any(|c| *c == Color32::from_rgb(48, 48, 48)), "upload icon ink");
 +    }
 +
 +    #[test]
