@@ -6,7 +6,7 @@
 
 This repository is a **wrapper / product shell** around PhotoCraft. It does **not** claim ownership of PhotoCraft. Upstream PhotoCraft remains copyright its authors and contributors ([storytold/photocraft](https://github.com/storytold/photocraft)), typically under MIT / Apache-2.0. SimplePhoto adds the Chrome extension packaging, branding chrome, patches workflow, and build scripts described below.
 
-The current extension version is **0.1.16** (`extension/manifest.json`).
+The current extension version is **0.1.20** (`extension/manifest.json`).
 
 ## Screenshots
 
@@ -28,23 +28,29 @@ Chrome Web Store–ready **1280×800** PNGs (letterboxed on `#262626`) live unde
 
 - **Local WASM editor** — PhotoCraft runs in an extension page (`extension/editor/`) with MV3 CSP (`wasm-unsafe-eval`).
 - **Language selector** — top-bar control wired to PhotoCraft’s existing `interface.language` / i18n (including Simplified Chinese).
-- **Bundled tutorials** — Home › Learn opens a curriculum inside the extension. It ships in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, and French (`en`, `zh-hans`, `zh-hant`, `ja`, `ko`, `de`, `fr`). Learn passes the editor language as `?lang=`; any other editor language falls back to English. The in-page switcher lists only those seven languages.
+- **Bundled tutorials** — Home › Learn fills the page to the right of the Home rail with the tutorials' contents column and the current chapter (same window), so the rail stays usable and the editor keeps its open documents; Home closes the panel and returns to the Home screen. The curriculum has 17 chapters, including troubleshooting and colour/export, and ships in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, and French (`en`, `zh-hans`, `zh-hant`, `ja`, `ko`, `de`, `fr`). Learn passes the editor language as `?lang=`; the title bar's language picker is the tutorial language control in the panel, and any other editor language falls back to English. The panel follows the editor's theme (light/dark and palette) live, and its menus stay above the panel so Appearance and Language remain usable.
 - **Open / Save** — open images from the browser; save/export uses web download semantics.
 - **SimplePhoto branding** — paintbrush app mark under [`branding/`](branding/), Chrome toolbar icons under [`extension/icons/`](extension/icons/), Help/About/splash copy via patches. Icon corners outside the rounded square are transparent (alpha 0).
 
 ## Quick start (Load unpacked)
 
-Prerequisites: Git, Rust toolchain, [`trunk`](https://trunkrs.dev/) on `PATH`.
+Prerequisites: Git, Rust toolchain, [`trunk`](https://trunkrs.dev/) on `PATH`, Python 3 with
+BeautifulSoup 4 for the tutorial builder.
 
 ```bash
 git clone https://github.com/SimpleAI2026/SimplePhoto.git
 cd SimplePhoto
 
-./scripts/bootstrap-submodule.sh
-./scripts/apply-patches.sh          # no-op success when patches/ is empty
-./scripts/apply-branding-assets.sh  # install SimplePhoto title-bar PNG into photocraft tree
-./scripts/build-web-assets.sh       # trunk release build → extension/editor/
-./scripts/check-extension-size.sh   # optional size sanity check
+./scripts/bootstrap-submodule.sh   # first checkout only
+./build.sh                         # patches + WASM web editor + extension zip
+```
+
+`./build.sh` wraps the documented steps; the individual scripts are in
+[`AGENTS.md`](AGENTS.md#build) and `scripts/` if a step needs debugging:
+
+```bash
+./build.sh web                     # build only the web/WASM editor → extension/editor/
+./build.sh extension --skip-build  # zip an existing web build
 ```
 
 Then in Chrome:
@@ -86,6 +92,7 @@ These PNGs are rounded squares whose corner pixels are masked to transparent (al
 
 ## Development notes
 
+- Agent/contributor rules, build targets and the patch-only workflow: [`AGENTS.md`](AGENTS.md).
 - Implementation plan: start at [`plan/README.md`](plan/README.md). Milestone for i18n/branding: [`plan/08-i18n-branding-logo.md`](plan/08-i18n-branding-logo.md).
 - PhotoCraft is a Git submodule pinned at `thirdparty/photocraft` (SHA `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`).
 - Permanent upstream edits live only in `patches/*.patch`. Apply with `./scripts/apply-patches.sh` from the pinned baseline; do not treat a dirty submodule as source of truth. Patch policy: [`plan/patches.md`](plan/patches.md).

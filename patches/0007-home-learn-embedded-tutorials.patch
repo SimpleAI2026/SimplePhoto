@@ -1,0 +1,683 @@
+diff --git a/apps/photocraft-web/Cargo.toml b/apps/photocraft-web/Cargo.toml
+index 8171db5ed..28ab2364b 100644
+--- a/apps/photocraft-web/Cargo.toml
++++ b/apps/photocraft-web/Cargo.toml
+@@ -36,7 +36,7 @@ rfd = { workspace = true }
+ wasm-bindgen = "0.2"
+ wasm-bindgen-futures = "0.4"
+ js-sys = "0.3"
+-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
++web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlIFrameElement", "MessageEvent", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
+ 
+ [dev-dependencies]
+ photocraft-paint = { workspace = true }
+diff --git a/apps/photocraft-web/index.html b/apps/photocraft-web/index.html
+index 92fa76123..c6c152c71 100644
+--- a/apps/photocraft-web/index.html
++++ b/apps/photocraft-web/index.html
+@@ -8,6 +8,15 @@
+   <style>
+     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626; }
+     #photocraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
++    /* Home › Learn: the bundled tutorials fill the Home content column beside the app rail, so the
++       editor and its documents stay loaded behind them. The shell sets the insets from the Home
++       layout; the rail's Home command hides the panel and its frame resets to about:blank. */
++    #photocraft_tutorials { position: fixed; z-index: 30; display: flex; background: #282828; border-left: 1px solid #1e1e1e; }
++    #photocraft_tutorials[hidden] { display: none; }
++    /* An in-window menu is painted on the canvas below the panel; the shell hides the frame while
++       the menu is open so the menu itself is visible and clickable. */
++    #photocraft_tutorials[data-popup-hidden] { visibility: hidden; }
++    #photocraft_tutorials iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; display: block; background: #282828; }
+     #photocraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+       padding: 0 16px; text-align: center; color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
+     #photocraft_loading p { margin: 0 0 8px; max-width: 420px; line-height: 1.5; }
+diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
+index 55751c036..52b3f4f2e 100644
+--- a/apps/photocraft-web/src/web.rs
++++ b/apps/photocraft-web/src/web.rs
+@@ -1,7 +1,7 @@
+ //! The browser shell: web `Services`, drag-and-drop, and the eframe web runner.
+ 
+ use photocraft_engine::actions_cmds::ActionsExt;
+-use std::cell::Cell;
++use std::cell::{Cell, RefCell};
+ use std::collections::{HashMap, HashSet};
+ use std::rc::Rc;
+ use std::sync::atomic::{AtomicBool, Ordering};
+@@ -11,7 +11,7 @@ use photocraft_doc::Document;
+ use photocraft_ui_egui::i18n;
+ use photocraft_ui_egui::served_fonts;
+ use photocraft_ui_egui::theme::AppTheme;
+-use photocraft_ui_egui::{FileDialogAnswer, FileDialogRequest, PhotocraftApp, Services};
++use photocraft_ui_egui::{FileDialogAnswer, FileDialogRequest, PhotocraftApp, Services, TutorialsFrame};
+ use wasm_bindgen::JsCast as _;
+ 
+ use crate::preset_bridge::{ActionRecovery, SaveWarning};
+@@ -296,6 +296,160 @@ fn show_stopped(trap_message: &str) {
+     }
+ }
+ 
++/// The bundled tutorials' panel (Home › Learn): the overlay and iframe ids and the message the
++/// tutorial page posts from its Home control when it takes the whole page.
++const TUTORIALS_OVERLAY_ID: &str = "photocraft_tutorials";
++const TUTORIALS_FRAME_ID: &str = "photocraft_tutorials_frame";
++const TUTORIALS_HOME: &str = "simplephoto:tutorials-home";
++
++thread_local! {
++    /// The latest theme payload of the editor; posted again whenever a tutorial page loads.
++    static TUTORIALS_THEME: RefCell<Option<String>> = const { RefCell::new(None) };
++}
++
++fn js_error(error: wasm_bindgen::JsValue) -> String {
++    format!("{error:?}")
++}
++
++/// `Services::open_url` for the web: every link opens a new tab, as before. Home › Learn has its
++/// own service (`open_tutorials`) because it shows the bundled pages inside this page.
++fn open_url(url: &str) -> Result<(), String> {
++    web_sys::window()
++        .ok_or_else(|| "There is no browser window to open the link in".to_string())?
++        .open_with_url_and_target_and_features(url, "_blank", "noopener,noreferrer")
++        .map(|_| ())
++        .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")))
++}
++
++/// `Services::open_tutorials` for the web: Home › Learn shows the bundled tutorials' contents and
++/// chapter in a panel over the editor's Home content column, so the app rail stays usable and the
++/// editor keeps its open documents. The panel's insets come from the Home layout in egui points;
++/// CSS pixels are points × pixels-per-point ÷ the browser's devicePixelRatio.
++fn open_tutorials(url: &str, placement: TutorialsFrame) -> Result<(), String> {
++    let window = web_sys::window().ok_or("There is no browser window to show the tutorials in")?;
++    let document = window.document().ok_or("There is no document to show the tutorials in")?;
++    if document.get_element_by_id(TUTORIALS_OVERLAY_ID).is_none() {
++        let overlay = document.create_element("div").map_err(js_error)?;
++        overlay.set_id(TUTORIALS_OVERLAY_ID);
++        overlay.set_attribute("role", "region").map_err(js_error)?;
++        overlay.set_attribute("aria-label", "SimplePhoto tutorials").map_err(js_error)?;
++        let frame = document
++            .create_element("iframe")
++            .map_err(js_error)?
++            .dyn_into::<web_sys::HtmlIFrameElement>()
++            .map_err(|_| "the tutorials frame is not an iframe".to_string())?;
++        frame.set_id(TUTORIALS_FRAME_ID);
++        frame.set_attribute("title", "SimplePhoto tutorials").map_err(js_error)?;
++        listen_for_tutorials_load(&frame);
++        overlay.append_child(&frame).map_err(js_error)?;
++        document.body().ok_or("There is no body to show the tutorials in")?.append_child(&overlay).map_err(js_error)?;
++        listen_for_tutorials_home(&window);
++    }
++    let frame = document
++        .get_element_by_id(TUTORIALS_FRAME_ID)
++        .and_then(|element| element.dyn_into::<web_sys::HtmlIFrameElement>().ok())
++        .ok_or("The tutorials iframe is missing")?;
++    // A right-hand panel leaves the Home rail visible; without one the tutorial page takes the
++    // whole body and keeps its own header (Home included).
++    frame.set_attribute("data-embed", if placement.left > 0.0 { "panel" } else { "page" }).map_err(js_error)?;
++    let dpr = window.device_pixel_ratio();
++    let scale = if dpr.is_finite() && dpr > 0.0 { f64::from(placement.pixels_per_point) / dpr } else { 1.0 };
++    let edge = |points: f32| format!("{:.2}px", (f64::from(points) * scale).max(0.0));
++    let style = format!(
++        "left:{};top:{};right:{};bottom:{};",
++        edge(placement.left),
++        edge(placement.top),
++        edge(placement.right),
++        edge(placement.bottom)
++    );
++    let overlay = document.get_element_by_id(TUTORIALS_OVERLAY_ID).ok_or("The tutorials overlay is missing")?;
++    overlay.set_attribute("style", &style).map_err(js_error)?;
++    let _ = overlay.remove_attribute("hidden");
++    frame.set_src(url);
++    let _ = frame.focus();
++    Ok(())
++}
++
++/// `Services::set_tutorials_visible` for the web: an in-window menu is painted on the canvas
++/// below the panel's iframe, so the frame hides while one is open (the panel's state and page
++/// stay as they are) and shows again when the menu closes.
++fn set_tutorials_visible(visible: bool) {
++    let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
++    let Some(overlay) = document.get_element_by_id(TUTORIALS_OVERLAY_ID) else { return };
++    if visible {
++        let _ = overlay.remove_attribute("data-popup-hidden");
++    } else {
++        let _ = overlay.set_attribute("data-popup-hidden", "");
++    }
++}
++
++/// `Services::set_tutorials_theme` for the web: remember the editor's theme payload and hand it
++/// to the tutorial page, now if it is loaded and again on every navigation.
++fn set_tutorials_theme(payload: &str) {
++    TUTORIALS_THEME.with(|theme| *theme.borrow_mut() = Some(payload.to_string()));
++    post_tutorials_theme();
++}
++
++fn post_tutorials_theme() {
++    let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
++    let Some(frame) = document
++        .get_element_by_id(TUTORIALS_FRAME_ID)
++        .and_then(|element| element.dyn_into::<web_sys::HtmlIFrameElement>().ok())
++    else {
++        return;
++    };
++    let Some(window) = frame.content_window() else { return };
++    TUTORIALS_THEME.with(|theme| {
++        if let Some(payload) = theme.borrow().as_deref() {
++            let _ = window.post_message(&wasm_bindgen::JsValue::from_str(payload), "*");
++        }
++    });
++}
++
++/// Applies the stored theme whenever the tutorial page (or another chapter of it) loads.
++fn listen_for_tutorials_load(frame: &web_sys::HtmlIFrameElement) {
++    use wasm_bindgen::closure::Closure;
++    let cb = Closure::<dyn FnMut(web_sys::Event)>::new(move |_event: web_sys::Event| post_tutorials_theme());
++    if frame.add_event_listener_with_callback("load", cb.as_ref().unchecked_ref()).is_ok() {
++        cb.forget();
++    }
++}
++
++/// Hides the tutorials panel and releases the tutorial page; the Home content is behind it.
++fn hide_tutorials() {
++    let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
++    if let Some(overlay) = document.get_element_by_id(TUTORIALS_OVERLAY_ID) {
++        let _ = overlay.remove_attribute("data-popup-hidden");
++        let _ = overlay.set_attribute("hidden", "");
++    }
++    if let Some(frame) = document.get_element_by_id(TUTORIALS_FRAME_ID) {
++        // The next Learn loads the index again, in the current language.
++        let _ = frame.set_attribute("src", "about:blank");
++    }
++    if let Some(canvas) = document.get_element_by_id(CANVAS_ID).and_then(|element| element.dyn_into::<web_sys::HtmlCanvasElement>().ok()) {
++        let _ = canvas.focus();
++    }
++}
++
++/// Closes the tutorials when the page-sized tutorial asks to go Home. The panel keeps the app rail
++/// instead, whose Home command closes it (`close_tutorials`). The listener is installed once and
++/// lives with the page; same-origin pages only, so no other document can drive the chrome.
++fn listen_for_tutorials_home(window: &web_sys::Window) {
++    use wasm_bindgen::closure::Closure;
++    let origin = window.location().origin().ok();
++    let cb = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
++        if origin.as_ref().is_some_and(|origin| event.origin() != *origin) {
++            return;
++        }
++        if event.data().as_string().as_deref() == Some(TUTORIALS_HOME) {
++            hide_tutorials();
++        }
++    });
++    if window.add_event_listener_with_callback("message", cb.as_ref().unchecked_ref()).is_ok() {
++        cb.forget();
++    }
++}
++
+ fn query() -> String {
+     web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
+ }
+@@ -658,6 +812,12 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
+                 reply.send(Some(FileDialogAnswer::SaveTo(name)));
+             }
+         })),
++        // Home › Learn shows the bundled tutorials in this page instead of leaving it.
++        open_url: Some(Box::new(open_url)),
++        open_tutorials: Some(Box::new(open_tutorials)),
++        close_tutorials: Some(Box::new(hide_tutorials)),
++        set_tutorials_visible: Some(Box::new(set_tutorials_visible)),
++        set_tutorials_theme: Some(Box::new(set_tutorials_theme)),
+         write: Some(Box::new(|path: &str, bytes: &[u8]| download(path, bytes))),
+         // A download may be cancelled and never reports back: it doesn't save the document.
+         write_unconfirmed: true,
+diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
+index 3682fcffa..fab448602 100644
+--- a/crates/engine-core/src/shell_commands.rs
++++ b/crates/engine-core/src/shell_commands.rs
+@@ -79,6 +79,10 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+     // Photoshop's Ctrl+Tab and Ctrl+Shift+Tab, on macOS too (⌘Tab belongs to the system, #2340).
+     ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
+     ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
++    // Home › Home and Home › Learn: the shell shows the Home screen and the bundled tutorials in
++    // the page on the web, and opens links in the browser elsewhere (SimplePhoto).
++    ("window.home", "Home", &[], None),
++    ("window.learn", "Learn", &[], None),
+     ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),
+     ("help.website", "SimplePhoto Website", &["Help"], None),
+     ("help.github", "SimplePhoto on GitHub", &["Help"], None),
+diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
+index a63a00945..edd412a2e 100644
+--- a/crates/ui-egui/src/app/frame.rs
++++ b/crates/ui-egui/src/app/frame.rs
+@@ -282,5 +282,7 @@ impl PhotocraftApp {
+         view_cmds::persist(self, &ctx);
+         self.automation_input = false;
+         native_menu::sync(self, &ctx);
++        // Keep the tutorials panel's frame and colours in step with the editor (web).
++        crate::links::sync_tutorials_panel(self, &ctx);
+     }
+ }
+diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
+index 22f0eb2e5..95591f10b 100644
+--- a/crates/ui-egui/src/canvas/start_screen.rs
++++ b/crates/ui-egui/src/canvas/start_screen.rs
+@@ -22,9 +22,11 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
+     let recent = if show_recent { crate::home_recent_ui::recent_files(app, HOME_RECENT) } else { Vec::new() };
+     let thumbs = crate::home_recent_ui::thumbnails(&ctx);
++    // The Learn panel occupies the Home content column; remember where that is for the command.
++    crate::links::remember_home_room(&ctx, ui.available_rect_before_wrap());
+     // The source reads the app, so the page binds copies of the view and the sort and they are written back after.
+     let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
+-    let links = links(app);
++    let links = links(&ctx);
+     let footer = footer_links();
+     let templates = crate::home_samples::templates();
+     // With no recents the sample grid includes the open card, so the large empty-page drop card stays hidden.
+@@ -76,12 +78,14 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+     let _ = (app, path);
+ }
+ 
+-/// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
+-/// Learn.
+-fn links(app: &PhotocraftApp) -> [StartLink; 2] {
++/// The navigation of the Home rail: Home, which closes the tutorials panel and leaves Home for the open documents,
++/// then Learn, which shows the bundled tutorials' contents and chapter in the panel beside the rail (or in the browser
++/// off the web). The panel marks Learn where Home would otherwise be.
++fn links(ctx: &egui::Context) -> [StartLink; 2] {
++    let learn = crate::links::tutorials_shown(ctx);
+     [
+-        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(true),
+-        StartLink::url(tl!("Learn"), Some(IconId::new("sparkles")), crate::links::tutorials_url(app)),
++        StartLink::command(tl!("Home"), Some(IconId::new("home")), "window.home").selected(!learn),
++        StartLink::command(tl!("Learn"), Some(IconId::new("sparkles")), "window.learn").selected(learn),
+     ]
+ }
+ 
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 00c046a25..96a9aedd8 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -241,10 +241,10 @@ pub(crate) use services::saved_revision_after_write;
+ pub use services::{
+     AdoptAutosaveFn, AppendTextFn, AutomationAuthorizeFn, AutomationCommandFn, AutomationLocateFn, AutomationOpenPcraftFn, AutomationReadFn,
+     AutomationServices, AutomationWriteFn, AutosaveFn, AutosaveResultsFn, CapsLockFn, ClipboardGetFn, ClipboardGetSvgFn, ClipboardSetFn, ClipboardUnreadableFn,
+-    CursorPosFn, DiscardAutosaveFn, ExportFn, ExportSettings, ExternalSvgEditor, ExternalSvgSession, ExternalVectorSave, ExternalVectorSource, FileStamp,
+-    FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenUrlFn, OsEventsFn, PenEndFn, PhotoshopShortcutsFn, PlaceInbox,
+-    PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, Services, SystemThemeFn, TabletPollFn, WindowFrameFn,
+-    WriteFn,
++    CloseTutorialsFn, CursorPosFn, DiscardAutosaveFn, ExportFn, ExportSettings, ExternalSvgEditor, ExternalSvgSession, ExternalVectorSave, ExternalVectorSource,
++    FileStamp, FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenTutorialsFn, OpenUrlFn, OsEventsFn, PenEndFn, PhotoshopShortcutsFn,
++    PlaceInbox, PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, Services, SystemThemeFn, TabletPollFn, TutorialsFrame,
++    WindowFrameFn, WriteFn,
+ };
+ pub(crate) use services::{opaque_layer, saves_flat_in_place};
+ pub use text::cjk_fonts;
+diff --git a/crates/ui-egui/src/links.rs b/crates/ui-egui/src/links.rs
+index 2698ac6b7..debdf2c50 100644
+--- a/crates/ui-egui/src/links.rs
++++ b/crates/ui-egui/src/links.rs
+@@ -3,7 +3,7 @@
+ 
+ use serde_json::{Value, json};
+ 
+-use crate::PhotocraftApp;
++use crate::{PhotocraftApp, TutorialsFrame};
+ 
+ pub const APP_PAGE: &str = "https://github.com/SimpleAI2026/SimplePhoto";
+ /// Bundled curriculum, relative to the editor page (`chrome-extension://<id>/editor/…`
+@@ -38,6 +38,163 @@ pub fn url_for(id: &str) -> Option<&'static str> {
+     .copied()
+ }
+ 
++/// The craft Home layout (`ui-shell` `start.rs`): the rail's width, the page inset and the
++/// width below which Home stacks its rail under the content. The tutorial panel fills the rest of
++/// the page right of the rail, so the rail stays visible and clickable beside it.
++const HOME_RAIL_WIDTH: f32 = 170.0;
++const HOME_DESKTOP_INSET_X: f32 = 36.0;
++const HOME_BREAKPOINT: f32 = 640.0;
++
++fn home_room_id() -> egui::Id {
++    egui::Id::unique("simplephoto.tutorials.home-room")
++}
++
++fn tutorials_shown_id() -> egui::Id {
++    egui::Id::unique("simplephoto.tutorials.shown")
++}
++
++/// Keep the Home page's body room for the next Learn press; the Home screen calls this each pass.
++pub(crate) fn remember_home_room(ctx: &egui::Context, room: egui::Rect) {
++    ctx.data_mut(|data| data.insert_temp(home_room_id(), room));
++}
++
++/// Where the tutorial panel goes, in points from the window edges: everything right of the Home
++/// rail, from the title bar down to the window's right and bottom edges. A compact Home has no
++/// rail beside the content, so the panel takes the body and the tutorial keeps its own header
++/// (with the Home control that closes it).
++fn tutorials_frame(ctx: &egui::Context) -> TutorialsFrame {
++    let pixels_per_point = ctx.pixels_per_point();
++    let screen = ctx.content_rect();
++    let Some(room) = ctx.data(|data| data.get_temp::<egui::Rect>(home_room_id())) else {
++        return TutorialsFrame { pixels_per_point, ..Default::default() };
++    };
++    if room.width() < HOME_BREAKPOINT {
++        return TutorialsFrame {
++            left: (room.left() - screen.left()).max(0.0),
++            top: (room.top() - screen.top()).max(0.0),
++            right: (screen.right() - room.right()).max(0.0),
++            bottom: (screen.bottom() - room.bottom()).max(0.0),
++            pixels_per_point,
++        };
++    }
++    TutorialsFrame {
++        left: (room.left() + HOME_DESKTOP_INSET_X + HOME_RAIL_WIDTH - screen.left()).max(0.0),
++        top: (room.top() - screen.top()).max(0.0),
++        right: (screen.right() - room.right()).max(0.0),
++        bottom: (screen.bottom() - room.bottom()).max(0.0),
++        pixels_per_point,
++    }
++}
++
++/// Whether the tutorials panel is up (the Home rail marks Learn as selected then).
++pub(crate) fn tutorials_shown(ctx: &egui::Context) -> bool {
++    ctx.data(|data| data.get_temp::<bool>(tutorials_shown_id())).unwrap_or(false)
++}
++
++fn set_tutorials_shown(ctx: &egui::Context, shown: bool) {
++    ctx.data_mut(|data| data.insert_temp(tutorials_shown_id(), shown));
++}
++
++/// Home › Learn: the bundled curriculum. The web shell shows its contents and chapter in the
++/// panel right of the Home rail (one page, no new tab); a platform without that shell opens the
++/// tutorial page in the browser.
++pub fn open_tutorials(app: &mut PhotocraftApp, ctx: &egui::Context) -> Value {
++    let url = tutorials_url(app);
++    let frame = tutorials_frame(ctx);
++    if app.services.open_tutorials.as_ref().is_some_and(|open| open(&url, frame).is_ok()) {
++        set_tutorials_shown(ctx, true);
++        let template = "Opened {url}";
++        app.ui.status = crate::i18n::fmt(tl!(template), &[("url", &url)]);
++        return json!({"url": url, "panel": frame.left > 0.0});
++    }
++    open(app, ctx, &url)
++}
++
++/// Home: hide the tutorials panel if the page shows one. The app then toggles Home as usual.
++pub fn close_tutorials(app: &mut PhotocraftApp, ctx: &egui::Context) {
++    if let Some(close) = app.services.close_tutorials.as_ref() {
++        close();
++    }
++    set_tutorials_shown(ctx, false);
++    ctx.data_mut(|data| data.insert_temp(tutorials_popup_id(), false));
++}
++
++fn tutorials_popup_id() -> egui::Id {
++    egui::Id::unique("simplephoto.tutorials.popup")
++}
++
++fn tutorials_theme_id() -> egui::Id {
++    egui::Id::unique("simplephoto.tutorials.theme")
++}
++
++fn hex(color: egui::Color32) -> String {
++    format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b())
++}
++
++fn mix(from: egui::Color32, to: egui::Color32, amount: f32) -> egui::Color32 {
++    let channel = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * amount).round().clamp(0.0, 255.0) as u8;
++    egui::Color32::from_rgb(channel(from.r(), to.r()), channel(from.g(), to.g()), channel(from.b(), to.b()))
++}
++
++/// The theme the tutorials panel draws with, as the JSON payload the web shell posts into the
++/// page: the editor's own surface, text, accent and status colours.
++fn tutorials_theme_payload(tokens: &crate::theme::Tokens) -> String {
++    let accent_text = if tokens.dark { mix(tokens.accent, egui::Color32::WHITE, 0.34) } else { mix(tokens.accent, egui::Color32::BLACK, 0.32) };
++    let text_soft = mix(tokens.text, tokens.card, 0.25);
++    let ok = if tokens.dark { egui::Color32::from_rgb(0x85, 0xdc, 0x6a) } else { egui::Color32::from_rgb(0x1f, 0x6b, 0x43) };
++    let warn = if tokens.dark { tokens.warning } else { mix(tokens.warning, egui::Color32::BLACK, 0.35) };
++    let colors = json!({
++        "--bg": hex(tokens.canvas),
++        "--paper": hex(tokens.card),
++        "--side": hex(tokens.dock),
++        "--header": hex(tokens.chrome),
++        "--field": hex(tokens.field),
++        "--ink": hex(tokens.text),
++        "--muted": hex(tokens.text_dim),
++        "--line": hex(mix(tokens.card, tokens.field_border, 0.55)),
++        "--line-strong": hex(tokens.field_border),
++        "--accent": hex(tokens.accent),
++        "--accent-text": hex(accent_text),
++        "--accent-soft": hex(tokens.accent_soft),
++        "--text-soft": hex(text_soft),
++        "--ok": hex(ok),
++        "--ok-soft": hex(mix(tokens.card, ok, 0.14)),
++        "--ok-line": hex(mix(tokens.card, ok, 0.45)),
++        "--warn": hex(warn),
++        "--warn-soft": hex(mix(tokens.card, warn, 0.14)),
++        "--warn-line": hex(mix(tokens.card, warn, 0.45)),
++    });
++    json!({"type": "simplephoto:tutorials-theme", "dark": tokens.dark, "colors": colors}).to_string()
++}
++
++/// Keeps the tutorials panel in step with the editor: its frame hides while an in-window menu is
++/// open (the menu is painted on the canvas below the frame, so it must not be covered), and the
++/// page receives the current theme's colours, including while the menu is open.
++pub(crate) fn sync_tutorials_panel(app: &mut PhotocraftApp, ctx: &egui::Context) {
++    if !tutorials_shown(ctx) {
++        return;
++    }
++    // The in-window menu bar and its submenus are craft UI popups, not plain egui ones; a
++    // framework dialog or the command palette also paints over the content area.
++    let popup = egui::Popup::is_any_open(ctx)
++        || craft::ui::menu::bar::is_open(ctx)
++        || app.dialog_open()
++        || app.ui.palette.open;
++    if ctx.data(|data| data.get_temp::<bool>(tutorials_popup_id())) != Some(popup) {
++        ctx.data_mut(|data| data.insert_temp(tutorials_popup_id(), popup));
++        if let Some(set) = app.services.set_tutorials_visible.as_ref() {
++            set(!popup);
++        }
++    }
++    let theme = tutorials_theme_payload(&app.ui.theme.tokens());
++    if ctx.data(|data| data.get_temp::<String>(tutorials_theme_id())).as_deref() != Some(theme.as_str()) {
++        ctx.data_mut(|data| data.insert_temp(tutorials_theme_id(), theme.clone()));
++        if let Some(set) = app.services.set_tutorials_theme.as_ref() {
++            set(&theme);
++        }
++    }
++}
++
+ /// Open `url` in the system browser (a new tab on the web) and note it in the status bar. Prefers
+ /// the platform `open_url` service (reliable on Windows/macOS/Linux); falls back to `ctx.open_url`.
+ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
+@@ -79,4 +236,66 @@ mod tests {
+         open(&mut app, &ctx, GITHUB);
+         assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(GITHUB));
+     }
++
++    #[test]
++    fn learn_shows_the_tutorials_panel_beside_the_home_rail_and_home_closes_it() {
++        use std::sync::atomic::{AtomicBool, Ordering};
++        use std::sync::{Arc, Mutex};
++        let opened: Arc<Mutex<Vec<(String, TutorialsFrame)>>> = Arc::new(Mutex::new(Vec::new()));
++        let closed = Arc::new(AtomicBool::new(false));
++        let rec = opened.clone();
++        let shut = closed.clone();
++        let services = crate::Services {
++            open_tutorials: Some(Box::new(move |url: &str, frame: TutorialsFrame| {
++                rec.lock().unwrap().push((url.to_string(), frame));
++                Ok(())
++            })),
++            close_tutorials: Some(Box::new(move || shut.store(true, Ordering::Relaxed))),
++            ..Default::default()
++        };
++        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
++        let ctx = app.ctx().clone();
++        remember_home_room(&ctx, ctx.content_rect());
++        assert!(crate::menus::is_live("window.learn"));
++        assert!(crate::menus::is_enabled(&app, "window.learn"));
++        let expected = tutorials_url(&app);
++        let reply = crate::menus::invoke(&mut app, &ctx, "window.learn", json!({})).unwrap();
++        let (url, frame) = opened.lock().unwrap().last().cloned().unwrap();
++        // The shell service gets the bundled page and the panel's place; it shows them in the page.
++        assert_eq!(url, expected);
++        assert_eq!(reply["url"].as_str(), Some(expected.as_str()));
++        assert!(frame.left > HOME_RAIL_WIDTH, "the panel starts right of the rail (left {})", frame.left);
++        assert_eq!((frame.right, frame.bottom), (0.0, 0.0), "the panel fills the page's right side: {frame:?}");
++        assert!(frame.pixels_per_point > 0.0, "the shell scales points to the page: {frame:?}");
++        assert!(tutorials_shown(&ctx));
++
++        // Home closes the panel and leaves Home as usual.
++        assert!(crate::menus::is_live("window.home"));
++        assert!(crate::menus::is_enabled(&app, "window.home"));
++        crate::menus::invoke(&mut app, &ctx, "window.home", json!({})).unwrap();
++        assert!(closed.load(Ordering::Relaxed));
++        assert!(!tutorials_shown(&ctx));
++    }
++
++    #[test]
++    fn changing_the_language_reloads_the_open_tutorials_panel() {
++        use std::sync::{Arc, Mutex};
++        let opened: Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
++        let rec = opened.clone();
++        let services = crate::Services {
++            open_tutorials: Some(Box::new(move |_url: &str, _frame: TutorialsFrame| {
++                *rec.lock().unwrap() += 1;
++                Ok(())
++            })),
++            ..Default::default()
++        };
++        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
++        let ctx = app.ctx().clone();
++        remember_home_room(&ctx, ctx.content_rect());
++        crate::menus::invoke(&mut app, &ctx, "window.learn", json!({})).unwrap();
++        assert_eq!(*opened.lock().unwrap(), 1);
++        // The title bar's language picker is the panel's language control: the panel reloads.
++        crate::menus::invoke(&mut app, &ctx, craft::menu::LANGUAGE_COMMAND, json!({"lang": "en"})).unwrap();
++        assert_eq!(*opened.lock().unwrap(), 2);
++    }
+ }
+diff --git a/crates/ui-egui/src/menus/invoke.rs b/crates/ui-egui/src/menus/invoke.rs
+index 700af635c..319a69d01 100644
+--- a/crates/ui-egui/src/menus/invoke.rs
++++ b/crates/ui-egui/src/menus/invoke.rs
+@@ -816,8 +816,9 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
+     }
+ }
+ 
+-/// A Language row: Automatic or a language code.
+-fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, String> {
++/// A Language row: Automatic or a language code. A tutorials panel that is up reloads in the new
++/// language, so the title bar's picker (the only language control in panel mode) stays in charge.
++fn language_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -> Result<Value, String> {
+     let code = match LanguageChoice::from_command(&CommandRef::with_params(LANGUAGE_COMMAND, params.clone())) {
+         Some(LanguageChoice::Automatic) => "auto".to_string(),
+         // Serbian was `sr` before the catalogs moved to craft-i18n; old scripts still switch.
+@@ -828,7 +829,11 @@ fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, St
+     if code != "auto" && !crate::i18n::Lang::all().any(|lang| lang.code() == code) {
+         return Err(format!("unknown UI language `{code}`"));
+     }
+-    app.run("prefs.set", json!({"values": {"interface.language": code}}))
++    let result = app.run("prefs.set", json!({"values": {"interface.language": code}}))?;
++    if crate::links::tutorials_shown(ctx) {
++        let _ = crate::links::open_tutorials(app, ctx);
++    }
++    Ok(result)
+ }
+ 
+ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
+@@ -844,11 +849,16 @@ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
+             Some(crate::prefs_ui::step_brightness(app, ctx, id == "view.lightenInterface").map(|()| json!({"theme": app.ui.theme.id().as_str()})))
+         }
+         THEME_COMMAND => Some(theme_command(app, ctx, params)),
+-        LANGUAGE_COMMAND => Some(language_command(app, params)),
++        LANGUAGE_COMMAND => Some(language_command(app, ctx, params)),
+         "window.home" => {
++            // The tutorials panel sits in the Home content column; Home closes it first.
++            crate::links::close_tutorials(app, ctx);
+             crate::canvas::start_screen::toggle_home(app);
+             Some(Ok(Value::Null))
+         }
++        // Home › Learn: the tutorials' contents and chapter in the panel right of the Home rail (web),
++        // or the tutorial page in the browser elsewhere.
++        "window.learn" => Some(Ok(crate::links::open_tutorials(app, ctx))),
+         "window.nextDocument" | "window.previousDocument" => Some((|| {
+             let count = app.session.documents().len();
+             let active = app.session.active_index().ok_or("no document open")?;
+diff --git a/crates/ui-egui/src/menus/state.rs b/crates/ui-egui/src/menus/state.rs
+index 05acaf575..68032f690 100644
+--- a/crates/ui-egui/src/menus/state.rs
++++ b/crates/ui-egui/src/menus/state.rs
+@@ -69,7 +69,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
+         | "window.panel.closeOthers"
+         | "window.panel.minimize"
+         | "window.panel.iconic" => !app.workspaces.set.locked,
+-        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" => true,
++        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" | "window.home" | "window.learn" => true,
+         i if i.starts_with("file.openRecent.") => true,
+         i if i.starts_with(DOCUMENT_ITEM) => true,
+         i if crate::links::url_for(i).is_some() => true,
+diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
+index 786ef0675..3e8b96df4 100644
+--- a/crates/ui-egui/src/panels/title_bar.rs
++++ b/crates/ui-egui/src/panels/title_bar.rs
+@@ -1,6 +1,6 @@
+ use craft::i18n::Words;
+ use craft::keymap::CommandRef;
+-use craft::menu::{Node, ThemeLabels};
++use craft::menu::{LANGUAGE_COMMAND, Node, ThemeLabels};
+ use craft::ui::contract::Show as _;
+ use craft::ui::shell::{Title, TitleBar};
+ 
+@@ -107,7 +107,9 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+         let _ = crate::menus::invoke(app, ui.ctx(), &cmd.id, cmd.params);
+     }
+     if let Some(code) = picked_lang {
+-        let _ = app.run("prefs.set", serde_json::json!({"values": {"interface.language": code}}));
++        // The menu/automation path, not only `prefs.set`: it also reloads an open tutorials panel
++        // in the new language.
++        let _ = crate::menus::invoke(app, ui.ctx(), LANGUAGE_COMMAND, serde_json::json!({"lang": code}));
+     }
+     // The bar never closes the window: File › Exit asks about unsaved work first.
+     if out.close_requested {
+diff --git a/crates/ui-egui/src/services.rs b/crates/ui-egui/src/services.rs
+index 90fbd74f2..cef58ab18 100644
+--- a/crates/ui-egui/src/services.rs
++++ b/crates/ui-egui/src/services.rs
+@@ -371,6 +371,24 @@ pub type AgentAutomationFn = Box<dyn Fn(&craft::automation::agents::AgentSetting
+ /// Open a URL in the system browser (native) — reliable cross-platform, unlike `ctx.open_url`.
+ pub type OpenUrlFn = Box<dyn Fn(&str) -> Result<(), String>>;
+ 
++/// Where the web shell puts the bundled tutorials: insets in egui points from the page edges,
++/// and the context's pixels-per-point (divide by the browser's devicePixelRatio for CSS pixels).
++/// `left == 0` means the page has no room for a right-hand panel and the tutorials take the page.
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct TutorialsFrame {
++    pub left: f32,
++    pub top: f32,
++    pub right: f32,
++    pub bottom: f32,
++    pub pixels_per_point: f32,
++}
++
++/// Show the bundled tutorials inside the page at `TutorialsFrame` (web); `None` elsewhere, where
++/// the tutorial URL opens in the browser instead.
++pub type OpenTutorialsFn = Box<dyn Fn(&str, TutorialsFrame) -> Result<(), String>>;
++/// Hide the tutorials the page shows (web).
++pub type CloseTutorialsFn = Box<dyn Fn()>;
++
+ /// Put an RGBA8 image (width, height, pixels) on the OS clipboard.
+ pub type ClipboardSetFn = Box<dyn FnMut(u32, u32, &[u8]) -> Result<(), String>>;
+ 
+@@ -583,6 +601,14 @@ pub struct Services {
+     pub agent_automation: Option<AgentAutomationFn>,
+     /// Open a URL in the system browser (native). Falls back to `ctx.open_url` (web) when unset.
+     pub open_url: Option<OpenUrlFn>,
++    /// Show the bundled tutorials in the page (web). Unset: open the tutorial URL instead.
++    pub open_tutorials: Option<OpenTutorialsFn>,
++    /// Hide the bundled tutorials the page shows (web).
++    pub close_tutorials: Option<CloseTutorialsFn>,
++    /// Show or hide the tutorials panel's frame while an in-window menu is over it (web).
++    pub set_tutorials_visible: Option<Box<dyn Fn(bool)>>,
++    /// Send the editor theme's CSS colours to the tutorials panel (web).
++    pub set_tutorials_theme: Option<Box<dyn Fn(&str)>>,
+     /// Preferences ▸ General ▸ Beep When Done: the platform's default beep, played when a
+     /// background job finishes successfully. `None` in the web build (and in tests).
+     pub beep: Option<fn()>,

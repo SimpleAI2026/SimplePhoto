@@ -1,0 +1,58 @@
+<p class="kicker">Chapter 16 · Help</p>
+<h1>Troubleshooting and performance</h1>
+
+<p class="lead">When the canvas feels slow or a command does not behave as expected, check the canvas backend, memory, and the browser first. This chapter is a short checklist you can work through in order.</p>
+
+<h2>Pick the right canvas backend</h2>
+
+<p>SimplePhoto draws with WebGPU when the browser offers it, falls back to WebGL2, and can run a CPU canvas. Add <code>?webgl</code> or <code>?cpu</code> to the editor URL to force the more compatible, slower paths while you diagnose a driver problem. Reopen the editor page after changing the URL.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>The extension opens <code>editor/index.html</code>. If the canvas stays black or the page reports a lost device, try <code>?webgl</code> first; <code>?cpu</code> is the last resort and turns brush work into a slow preview.</p>
+</aside>
+
+<h2>Keep documents and history light</h2>
+
+<p>Every open document and every history step keeps pixels in memory. Close documents you are not editing, crop before very large retouches, and use 8 bits per channel for web images. A memory warning is a request to save and free something, not a challenge to continue.</p>
+
+<ul>
+<li>Save or export before trying a risky filter.</li>
+<li>Step back with <strong>Edit › Undo</strong> or the History panel instead of reopening a huge file.</li>
+<li>Start a new document for a new idea; open tabs are cheaper than confusion.</li>
+</ul>
+
+<h2>Save, export, and downloads</h2>
+
+<p>In the browser, <strong>Save</strong> hands the document to the browser as a download; <strong>Export As</strong> writes a copy in the format you choose. If no file appears, check the download shelf, the download folder, and whether a pop-up or download blocker stopped the page. The file name comes from the document name, so name the document before the final export.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Save and Export both use the browser download flow; there is no silent write back to a folder. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> saves; Export As is in <strong>File › Export</strong>.</p>
+</aside>
+
+<h2>Language, theme, and layout</h2>
+
+<p>The title-bar language picker sets the interface language for the editor and for the tutorial panel. Appearance changes the theme without touching the document. On a narrow window the Home rail moves below the content, so the tutorial takes the whole page instead of the right side; the same Home control still closes it.</p>
+
+<h2>When something still looks wrong</h2>
+
+<ul>
+<li>Reload the extension page; a stale module after an update is the most common cause.</li>
+<li>Open the browser console and keep the first error line.</li>
+<li>Check <strong>Help › System Info</strong> for the version and renderer the app reports.</li>
+<li>Report the problem with steps, the browser version, and that console line: <strong>Help › Report an Issue</strong>.</li>
+</ul>
+
+<aside class="callout ps-only">
+<h3>Photoshop-only notes</h3>
+<p>SimplePhoto has no Adobe cloud services, Creative Cloud libraries, or automatic GPU-driver updates. Troubleshooting stops at the browser and the local file system.</p>
+</aside>
+
+<section class="reading">
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" target="_blank" rel="noopener noreferrer">Adobe: performance and memory</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener noreferrer">MDN: WebGPU API</a></li>
+</ul>
+</section>

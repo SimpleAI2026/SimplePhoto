@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>색상, 프로파일, 내보내기 · 튜토리얼</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="top">
+    <a class="home" href="../../editor/index.html" aria-label="홈">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+      <span>홈</span>
+    </a>
+    <a class="brand" href="../../editor/index.html">SimplePhoto</a>
+    <span class="tag">튜토리얼</span>
+    <div class="lang"><label for="lang-select">언어</label><select id="lang-select" name="lang">
+<option value="en">English</option>
+<option value="ja">日本語</option>
+<option value="zh-hans">简体中文</option>
+<option value="zh-hant">繁體中文</option>
+<option value="fr">Français</option>
+<option value="ko" selected>한국어</option>
+<option value="de">Deutsch</option>
+</select></div>
+  </header>
+  <div class="layout">
+    <nav class="side" aria-label="목차">
+      <h2>목차</h2>
+      <ol>
+        <li><a href="index.html">개요</a></li>
+<li><a href="01-interface.html"><span class="num">01</span>인터페이스와 캔버스</a></li>
+<li><a href="02-open-save.html"><span class="num">02</span>열기, 저장, 내보내기</a></li>
+<li><a href="03-crop-resize.html"><span class="num">03</span>자르기, 이미지 크기, 캔버스 크기</a></li>
+<li><a href="04-layers.html"><span class="num">04</span>레이어</a></li>
+<li><a href="05-selections.html"><span class="num">05</span>선택 도구</a></li>
+<li><a href="06-brushes.html"><span class="num">06</span>브러시와 지우개</a></li>
+<li><a href="07-adjustments.html"><span class="num">07</span>톤과 색상 조정</a></li>
+<li><a href="08-masks.html"><span class="num">08</span>레이어 마스크</a></li>
+<li><a href="09-text.html"><span class="num">09</span>문자</a></li>
+<li><a href="10-transform.html"><span class="num">10</span>변형</a></li>
+<li><a href="11-retouch.html"><span class="num">11</span>보정, 복구, 복제</a></li>
+<li><a href="12-filters-blend.html"><span class="num">12</span>필터와 혼합 모드</a></li>
+<li><a href="13-compositing.html"><span class="num">13</span>합성 작업 과정</a></li>
+<li><a href="14-nondestructive.html"><span class="num">14</span>비파괴 편집</a></li>
+<li><a href="15-shortcuts.html"><span class="num">15</span>단축키</a></li>
+<li><a href="16-troubleshooting.html"><span class="num">16</span>문제 해결과 성능</a></li>
+<li><a href="17-color-export.html" aria-current="page"><span class="num">17</span>색상, 프로파일, 내보내기</a></li>
+      </ol>
+    </nav>
+    <main id="main">
+      <p class="kicker">제 17 장 · 출력</p>
+<h1>색상, 프로파일, 내보내기</h1>
+<p class="lead">SimplePhoto를 떠나는 파일은 화면에서 판단한 것과 같아야 합니다. 모드, 프로파일, 크기, 형식 순서로 정하세요. 각 단계는 다음 단계가 약속할 수 있는 것을 바꿉니다.</p>
+<h2>색상 모드와 비트 심도</h2>
+<p><strong>이미지 › 모드</strong>는 픽셀을 어떻게 표현할지 정합니다. 웹과 대부분의 화면에는 RGB 색상이 기본입니다. 회색 음영은 색을 없애고, CMYK 색상과 Lab 색상은 인쇄 흐름에 속합니다. 모드를 바꾸면 픽셀이 변환되므로 색이 중요한 편집 전에 정하세요. 웹 이미지는 채널당 8비트, 그라데이션·리터치·무거운 조정은 16비트를 쓰세요.</p>
+<aside class="callout in-app">
+<h3>SimplePhoto에서</h3>
+<p>이미지 › 모드에는 비트맵, 인덱스 색상, 이중톤, 다중 채널과 8/16/32비트 행도 있습니다. 상태 표시줄에 현재 모드와 심도가 나옵니다.</p>
+</aside>
+<h2>프로파일 지정과 변환</h2>
+<p><strong>편집 › 프로파일 지정…</strong>은 픽셀에 이름표만 붙입니다. 픽셀이 이미 그 색 공간에 있을 때만 쓰세요. <strong>편집 › 프로파일로 변환…</strong>은 보이는 모습을 유지하며 숫자를 바꿉니다. 웹용으로 sRGB로, 인쇄용으로 프린터의 CMYK 프로파일로 옮길 때 씁니다. 화면 작업용 sRGB 원본을 하나 남기고 다른 출력은 사본을 변환하세요.</p>
+<aside class="callout ps-only">
+<h3>Photoshop 전용 참고</h3>
+<p>소프트 프루프는 인쇄기가 어떻게 할지 보여 주는 참고일 뿐 인쇄소와의 계약이 아닙니다. SimplePhoto에는 클라우드 프로파일 동기화나 Adobe 글꼴 라이브러리가 없습니다.</p>
+</aside>
+<h2>교정 색상과 색역 경고</h2>
+<p><strong>보기 › 교정 색상</strong>(<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>)은 교정 설정을 미리 보여 주고, <strong>보기 › 색역 경고</strong>는 교정에서 재현할 수 없는 색을 칠합니다. 색을 판단하기 전에 둘 다 끄고, 경고는 모니터가 아니라 교정 프로파일에 대한 것임을 기억하세요.</p>
+<h2>형식, 크기, 품질</h2>
+<ul>
+<li><strong>PSD/PSB</strong>: 레이어를 유지하는 편집용 원본.</li>
+<li><strong>PNG</strong>: 무손실, 투명 지원. 스크린샷과 UI.</li>
+<li><strong>JPEG</strong>: 작고 손실 있음. 투명 없음.</li>
+<li><strong>WebP</strong>: 웹에 좋은 크기/품질 균형, 알파 지원.</li>
+<li><strong>TIFF/PDF</strong>: 교환과 인쇄.</li>
+<li><strong>SVG</strong>: 픽셀이 아니라 경로와 문자.</li>
+</ul>
+<p>내보내기 전에 <strong>이미지 › 이미지 크기…</strong>로 픽셀 크기와 다시 샘플링을 정하세요. 화면용은 선명하게 보이도록 CSS 크기의 2배로 내보내고, 인쇄는 인쇄소가 요구하는 실제 크기와 해상도로 맞추세요. <strong>파일 › 내보내기 › 다음 이름으로 내보내기…</strong>는 형식과 옵션을 보여 주고, <strong>PNG로 빠른 내보내기</strong>는 대화 상자 없이 사본을 씁니다.</p>
+<aside class="callout in-app">
+<h3>SimplePhoto에서</h3>
+<p>내보내기는 저장과 같은 브라우저 다운로드 흐름을 씁니다. 먼저 문서 이름을 정하고, 필요하면 브라우저에서 폴더를 고르고, 다운로드 목록에서 사본을 확인하세요.</p>
+</aside>
+<h2>짧은 내보내기 점검표</h2>
+<ol>
+<li>변형, 자르기, 문자 편집을 적용하거나 취소합니다.</li>
+<li>출력 프로파일로 변환합니다(웹은 sRGB).</li>
+<li>픽셀 크기를 정하고 다시 샘플링은 한 번만 합니다.</li>
+<li>형식과 품질을 고르고 레이어 원본을 남깁니다.</li>
+<li>내보낸 파일을 한 번 열어 최종 내용을 확인합니다.</li>
+</ol>
+<section class="reading">
+<h2>더 알아보기</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" rel="noopener noreferrer" target="_blank">Adobe: 색상 관리</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" rel="noopener noreferrer" target="_blank">Adobe: 이미지 내보내기</a></li>
+</ul>
+</section>
+
+      <nav class="pager">
+<a href="16-troubleshooting.html">이전: 문제 해결과 성능</a>
+</nav>
+    </main>
+  </div>
+  <script src="../app.js"></script>
+</body>
+</html>

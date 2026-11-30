@@ -6,7 +6,7 @@
 
 本仓库是 PhotoCraft 的**包装层 / 产品壳**，**不主张**拥有 PhotoCraft。上游 PhotoCraft 仍归其作者与贡献者所有（[storytold/photocraft](https://github.com/storytold/photocraft)），通常采用 MIT / Apache-2.0。SimplePhoto 提供 Chrome 扩展打包、品牌壳、patch 工作流与构建脚本（见下文）。
 
-当前扩展版本为 **0.1.16**（`extension/manifest.json`）。
+当前扩展版本为 **0.1.20**（`extension/manifest.json`）。
 
 ## 截图
 
@@ -28,23 +28,27 @@ Chrome 网上应用店可用的 **1280×800** PNG（深色背景 `#262626` 留�
 
 - **本地 WASM 编辑器** — PhotoCraft 运行在扩展页（`extension/editor/`），遵循 MV3 CSP（`wasm-unsafe-eval`）。
 - **语言选择** — 顶栏控件接入 PhotoCraft 现有的 `interface.language` / i18n（含简体中文）。
-- **内置教程** — 主页「学习」会在扩展内打开教程。现提供英语、简体中文、繁体中文、日语、韩语、德语、法语（`en`、`zh-hans`、`zh-hant`、`ja`、`ko`、`de`、`fr`）。「学习」会通过 `?lang=` 传入编辑器语言；若该语言没有教程，则回退到英语。教程页内的语言菜单只列出这七种语言。
+- **内置教程** — 主页「学习」会把教程的目录栏和当前章节铺满主页导航右侧的区域（同一窗口）；左侧导航仍然可用，编辑器与已打开的文档保持加载。点击「主页」会关闭教程面板并回到主页内容。教程共 17 章，包含故障排查、颜色与导出，现提供英语、简体中文、繁体中文、日语、韩语、德语、法语（`en`、`zh-hans`、`zh-hant`、`ja`、`ko`、`de`、`fr`）。「学习」会通过 `?lang=` 传入编辑器语言；面板内使用编辑器右上角的语言选择器，若该语言没有教程，则回退到英语。教程会随编辑器主题实时切换明暗与配色；打开外观/语言等菜单时面板会暂时让出空间，菜单关闭后恢复。
 - **打开 / 保存** — 从浏览器打开图片；保存/导出走 Web 下载语义。
 - **SimplePhoto 品牌** — 画笔 Logo 见 [`branding/`](branding/)，工具栏图标见 [`extension/icons/`](extension/icons/)，Help/About/启动页文案经 patches 调整。圆角方形图标在圆角外的角落为透明（alpha 为 0）。
 
 ## 快速开始（加载已解压的扩展）
 
-前置：Git、Rust 工具链、[`trunk`](https://trunkrs.dev/) 在 `PATH` 中。
+前置：Git、Rust 工具链、[`trunk`](https://trunkrs.dev/) 在 `PATH` 中，以及教程构建用的 Python 3 + BeautifulSoup 4。
 
 ```bash
 git clone https://github.com/SimpleAI2026/SimplePhoto.git
 cd SimplePhoto
 
-./scripts/bootstrap-submodule.sh
-./scripts/apply-patches.sh          # patches/ 为空时 no-op 成功
-./scripts/apply-branding-assets.sh  # 把 SimplePhoto 顶栏 PNG 装入 photocraft 树
-./scripts/build-web-assets.sh       # trunk release → extension/editor/
-./scripts/check-extension-size.sh   # 可选体积检查
+./scripts/bootstrap-submodule.sh   # 仅首次检出子模块
+./build.sh                         # 打补丁 + WASM Web 编辑器 + 扩展 zip
+```
+
+`./build.sh` 封装了下面这些脚本；需要排查某一步时可直接运行：
+
+```bash
+./build.sh web                     # 只构建 Web/WASM 编辑器 → extension/editor/
+./build.sh extension --skip-build  # 用现有 Web 构建重新打包 zip
 ```
 
 然后在 Chrome 中：
@@ -86,6 +90,7 @@ cd SimplePhoto
 
 ## 开发说明
 
+- Agent/贡献者规则、构建目标与 patch-only 工作流：[`AGENTS.md`](AGENTS.md)。
 - 实现计划从 [`plan/README.md`](plan/README.md) 开始；i18n/品牌里程碑见 [`plan/08-i18n-branding-logo.md`](plan/08-i18n-branding-logo.md)。
 - PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`）。
 - 对上游的永久改动只进 `patches/*.patch`。用 `./scripts/apply-patches.sh` 从钉住基线应用；不要把脏 submodule 当真相源。策略见 [`plan/patches.md`](plan/patches.md)。

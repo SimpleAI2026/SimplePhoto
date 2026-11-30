@@ -142,5 +142,23 @@
     "fr": "Raccourcis clavier",
     "ko": "단축키",
     "de": "Tastenkürzel"
+  },
+  "16-troubleshooting": {
+    "en": "Troubleshooting and performance",
+    "ja": "トラブルシューティングと動作を軽くする",
+    "zh-hans": "故障排查与性能",
+    "zh-hant": "疑難排解與效能",
+    "fr": "Dépannage et performances",
+    "ko": "문제 해결과 성능",
+    "de": "Fehlersuche und Leistung"
+  },
+  "17-color-export": {
+    "en": "Color, profiles, and export",
+    "ja": "色・プロファイル・書き出し",
+    "zh-hans": "颜色、配置文件与导出",
+    "zh-hant": "顏色、設定檔與匯出",
+    "fr": "Couleur, profils et export",
+    "ko": "색상, 프로파일, 내보내기",
+    "de": "Farbe, Profile und Export"
   }
 }

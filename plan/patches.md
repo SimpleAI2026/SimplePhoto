@@ -63,19 +63,26 @@ cargo xtask wasm   # 若改了 L0–L6 或 web 依赖路径
 
 - [ ] **Step 3: 生成 patch 文件**
 
+前面的 patch 是工作区改动（不是 commit），直接 `git diff` 会把它们一起卷进新 patch。先用一个**临时本地 commit** 作为基线（之后 reset 会丢弃）：
+
 ```bash
 cd /Volumes/my/github/SimplePhoto/thirdparty/photocraft
-git diff > ../../patches/0001-extension-download-bridge.patch
-wc -l ../../patches/0001-extension-download-bridge.patch
+git add -A
+git commit -m "temp: baseline for 0007"   # 仅本地，不 push、不合并
+# …在 submodule 里做本次修改…
+git add -A
+git diff --cached > ../../patches/0007-short-description.patch
+wc -l ../../patches/0007-short-description.patch
 ```
 
-Expected: patch 非空；路径相对 submodule 根。
+Expected: patch 非空；只包含本次修改（含新增文件）；路径相对 submodule 根；按序号排在已有 patch 之后。
 
 - [ ] **Step 4: 复位 submodule 并验证可应用**
 
 ```bash
 cd /Volumes/my/github/SimplePhoto
 git -C thirdparty/photocraft reset --hard e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c
+git -C thirdparty/photocraft clean -fdq   # 删除 patch 新增的未跟踪文件（target/、dist/ 已忽略，不会删）
 ./scripts/apply-patches.sh
 git -C thirdparty/photocraft status -sb
 ```
@@ -165,6 +172,7 @@ echo "refreshed $out ($(wc -l <"$out") lines)"
 
 ## 禁止事项
 
+- 直接编辑 submodule 后不生成 patch，或提交 submodule 里的临时 commit
 - 在根仓库 `git add -f` submodule 内部跟踪文件来「固化修改」
 - 提交未记录在 `patches/` 的本地 submodule commit（除非另开 fork——本计划不采用）
 - 把 `target/`、`dist/web` 放进 patch

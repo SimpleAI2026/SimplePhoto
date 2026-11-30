@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>トラブルシューティングと動作を軽くする · チュートリアル</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">本文へスキップ</a>
+  <header class="top">
+    <a class="home" href="../../editor/index.html" aria-label="ホーム">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+      <span>ホーム</span>
+    </a>
+    <a class="brand" href="../../editor/index.html">SimplePhoto</a>
+    <span class="tag">チュートリアル</span>
+    <div class="lang"><label for="lang-select">言語</label><select id="lang-select" name="lang">
+<option value="en">English</option>
+<option value="ja" selected>日本語</option>
+<option value="zh-hans">简体中文</option>
+<option value="zh-hant">繁體中文</option>
+<option value="fr">Français</option>
+<option value="ko">한국어</option>
+<option value="de">Deutsch</option>
+</select></div>
+  </header>
+  <div class="layout">
+    <nav class="side" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="index.html">概要</a></li>
+<li><a href="01-interface.html"><span class="num">01</span>インターフェイスとキャンバス</a></li>
+<li><a href="02-open-save.html"><span class="num">02</span>開く、保存、書き出し</a></li>
+<li><a href="03-crop-resize.html"><span class="num">03</span>切り抜き、画像サイズ、キャンバスサイズ</a></li>
+<li><a href="04-layers.html"><span class="num">04</span>レイヤー</a></li>
+<li><a href="05-selections.html"><span class="num">05</span>選択ツール</a></li>
+<li><a href="06-brushes.html"><span class="num">06</span>ブラシと消しゴム</a></li>
+<li><a href="07-adjustments.html"><span class="num">07</span>色調と色の補正</a></li>
+<li><a href="08-masks.html"><span class="num">08</span>レイヤーマスク</a></li>
+<li><a href="09-text.html"><span class="num">09</span>文字</a></li>
+<li><a href="10-transform.html"><span class="num">10</span>変形</a></li>
+<li><a href="11-retouch.html"><span class="num">11</span>レタッチ、修復、コピー</a></li>
+<li><a href="12-filters-blend.html"><span class="num">12</span>フィルターと描画モード</a></li>
+<li><a href="13-compositing.html"><span class="num">13</span>合成のワークフロー</a></li>
+<li><a href="14-nondestructive.html"><span class="num">14</span>非破壊編集</a></li>
+<li><a href="15-shortcuts.html"><span class="num">15</span>キーボードショートカット</a></li>
+<li><a href="16-troubleshooting.html" aria-current="page"><span class="num">16</span>トラブルシューティングと動作を軽くする</a></li>
+<li><a href="17-color-export.html"><span class="num">17</span>色・プロファイル・書き出し</a></li>
+      </ol>
+    </nav>
+    <main id="main">
+      <p class="kicker">第 16 章 · ヘルプ</p>
+<h1>トラブルシューティングと動作を軽くする</h1>
+<p class="lead">キャンバスが重い、コマンドが期待通りに動かないときは、まず描画バックエンド、メモリ、ブラウザの順に確認します。この章は上から試せる短いチェックリストです。</p>
+<h2>描画バックエンドを選ぶ</h2>
+<p>SimplePhoto は WebGPU を優先し、利用できなければ WebGL2 に、さらに CPU キャンバスにも切り替えられます。編集画面の URL の末尾に <code>?webgl</code> または <code>?cpu</code> を付けると、互換性重視の遅い経路を強制できます。URL を変えたらページを開き直してください。</p>
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>拡張機能が開くのは <code>editor/index.html</code> です。キャンバスが真っ黒なまま、またはデバイス喪失の表示が出る場合は、まず <code>?webgl</code> を試します。<code>?cpu</code> は最後の手段で、ブラシ作業が非常に遅いプレビューになります。</p>
+</aside>
+<h2>文書と履歴を軽く保つ</h2>
+<p>開いている文書と履歴の各ステップはメモリを使います。使っていない文書は閉じ、大きなレタッチの前に切り抜き、Web 用画像は 8 ビット/チャンネルにします。メモリ警告は「保存して何かを解放してください」という合図で、続行の合図ではありません。</p>
+<ul>
+<li>危険なフィルタを試す前に保存または書き出しをする。</li>
+<li><strong>編集 › 元に戻す</strong> や履歴パネルで戻り、巨大なファイルを開き直さない。</li>
+<li>新しいアイデアには新しい文書を使う。タブは混乱より安い。</li>
+</ul>
+<h2>保存・書き出し・ダウンロード</h2>
+<p>ブラウザでは <strong>保存</strong> が文書をダウンロードとして渡し、<strong>書き出し</strong> が選んだ形式のコピーを書き出します。ファイルが出ないときは、ダウンロードバー、ダウンロード先、ポップアップやダウンロードのブロックを確認します。ファイル名は文書名から付くので、最後の書き出し前に文書名を決めます。</p>
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>保存も書き出しもブラウザのダウンロードを使います。フォルダへ静かに書き戻すことはありません。<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> で保存、書き出しは <strong>ファイル › 書き出し</strong> にあります。</p>
+</aside>
+<h2>言語・テーマ・レイアウト</h2>
+<p>タイトルバーの言語選択は、エディタとチュートリアルパネルの両方の表示言語を決めます。外観はテーマだけを変え、文書には触れません。ウィンドウが狭いとホームのレールが内容の下へ移り、チュートリアルは右側ではなくページ全体を占めます。閉じる操作は同じホームです。</p>
+<h2>それでもおかしいとき</h2>
+<ul>
+<li>拡張機能のページを再読み込みする。更新後に古いモジュールが残るのがよくある原因です。</li>
+<li>ブラウザのコンソールを開き、最初のエラー行を控える。</li>
+<li><strong>ヘルプ › システム情報</strong> でバージョンとレンダラーを確認する。</li>
+<li>手順、ブラウザのバージョン、コンソールの行を添えて <strong>ヘルプ › 問題を報告</strong> から報告する。</li>
+</ul>
+<aside class="callout ps-only">
+<h3>Photoshop のみのメモ</h3>
+<p>SimplePhoto には Adobe のクラウドサービス、Creative Cloud ライブラリ、GPU ドライバの自動更新はありません。トラブルシューティングはブラウザとローカルファイルの範囲で止まります。</p>
+</aside>
+<section class="reading">
+<h2>参考資料</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" rel="noopener noreferrer" target="_blank">Adobe: パフォーマンスとメモリ</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" rel="noopener noreferrer" target="_blank">MDN: WebGPU API</a></li>
+</ul>
+</section>
+
+      <nav class="pager">
+<a href="15-shortcuts.html">前へ：キーボードショートカット</a>
+<a href="17-color-export.html">次へ：色・プロファイル・書き出し</a>
+</nav>
+    </main>
+  </div>
+  <script src="../app.js"></script>
+</body>
+</html>

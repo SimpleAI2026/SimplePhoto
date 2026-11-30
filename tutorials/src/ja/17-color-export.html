@@ -1,0 +1,62 @@
+<p class="kicker">第 17 章 · 出力</p>
+<h1>色・プロファイル・書き出し</h1>
+
+<p class="lead">SimplePhoto から出るファイルは、画面で判断した内容と一致しているべきです。モード、プロファイル、サイズ、形式の順に決めます。各手順は次の手順が約束できることを変えます。</p>
+
+<h2>カラーモードとビット深度</h2>
+
+<p><strong>イメージ › モード</strong> はピクセルの表現方法を決めます。Web とほとんどの画面には RGB カラーが適切です。グレースケールは色を落とし、CMYK カラーと Lab カラーは印刷向けです。モードの変更はピクセルを変換するので、色調整の前に済ませます。Web 画像は 8 ビット/チャンネル、グラデーションやレタッチ、重い調整は 16 ビット/チャンネルを使います。</p>
+
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>イメージ › モード にはビットマップ、インデックスカラー、2 色分解、マルチチャンネルと 8/16/32 ビットの行もあります。ステータスバーに現在のモードと深度が出ます。</p>
+</aside>
+
+<h2>プロファイルを指定するか変換するか</h2>
+
+<p><strong>編集 › プロファイルを指定…</strong> はピクセルに名前を付けるだけです。すでにその色空間にある場合にだけ使います。<strong>編集 › プロファイル変換…</strong> は見た目を保ったまま数値を変えます。Web 用に sRGB へ、印刷用にプリンターの CMYK プロファイルへ移すときに使います。画面用の sRGB マスターを 1 つ残し、他の出力はコピーを変換します。</p>
+
+<aside class="callout ps-only">
+<h3>Photoshop との違い</h3>
+<p>ソフトプルーフは印刷機がどうなるかの目安で、印刷所との契約ではありません。SimplePhoto にはクラウドのプロファイル同期や Adobe フォントライブラリはありません。</p>
+</aside>
+
+<h2>校正表示と色域警告</h2>
+
+<p><strong>ビュー › 校正表示</strong>（<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>）は校正設定をプレビューし、<strong>ビュー › 色域警告</strong> は校正で再現できない色を塗ります。色を判断する前に両方を切り、警告はモニターではなく校正プロファイルの話だと覚えておきます。</p>
+
+<h2>形式・サイズ・品質</h2>
+
+<ul>
+<li><strong>PSD/PSB</strong>: レイヤーを保持する編集用マスター。</li>
+<li><strong>PNG</strong>: 可逆で透明対応。スクリーンショットや UI 向け。</li>
+<li><strong>JPEG</strong>: 小さく非可逆。透明なし。</li>
+<li><strong>WebP</strong>: Web 向けの容量と品質のバランス、透明対応。</li>
+<li><strong>TIFF/PDF</strong>: 受け渡しと印刷。</li>
+<li><strong>SVG</strong>: ピクセルではなくパスと文字。</li>
+</ul>
+
+<p>書き出し前に <strong>イメージ › 画像解像度…</strong> でピクセル寸法と再サンプルを決めます。画面用は CSS サイズの 2 倍にすると精細になります。印刷は印刷所が指定する実寸と解像度にします。<strong>ファイル › 書き出し › 書き出し形式…</strong> で形式とオプションを選び、<strong>PNG でクイック書き出し</strong> はダイアログなしでコピーを書きます。</p>
+
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>書き出しは保存と同じくブラウザのダウンロードを使います。先に文書名を付け、必要ならフォルダを選び、ダウンロードバーでコピーを確認します。</p>
+</aside>
+
+<h2>短い書き出しチェックリスト</h2>
+
+<ol>
+<li>変形、切り抜き、テキスト編集を確定または取消する。</li>
+<li>出力プロファイルへ変換する（Web は sRGB）。</li>
+<li>ピクセル寸法を決め、再サンプルは一度だけ行う。</li>
+<li>形式と品質を選び、レイヤー付きマスターを残す。</li>
+<li>書き出したファイルを一度開いて確認する。</li>
+</ol>
+
+<section class="reading">
+<h2>参考リンク</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" target="_blank" rel="noopener noreferrer">Adobe: カラーマネジメント</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" target="_blank" rel="noopener noreferrer">Adobe: 画像の書き出し</a></li>
+</ul>
+</section>

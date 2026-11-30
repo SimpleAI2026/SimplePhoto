@@ -1,0 +1,58 @@
+<p class="kicker">Chapitre 16 · Aide</p>
+<h1>Dépannage et performances</h1>
+
+<p class="lead">Quand le canevas ralentit ou qu’une commande ne fait pas ce que vous attendez, vérifiez d’abord le moteur de rendu, la mémoire, puis le navigateur. Ce chapitre est une courte liste de contrôles à suivre dans l’ordre.</p>
+
+<h2>Choisir le bon moteur de canevas</h2>
+
+<p>SimplePhoto dessine avec WebGPU quand le navigateur le propose, revient à WebGL2, et peut utiliser un canevas CPU. Ajoutez <code>?webgl</code> ou <code>?cpu</code> à l’URL de l’éditeur pour forcer le chemin plus compatible mais plus lent pendant un diagnostic de pilote. Rouvrez la page après avoir changé l’URL.</p>
+
+<aside class="callout in-app">
+<h3>Dans SimplePhoto</h3>
+<p>L’extension ouvre <code>editor/index.html</code>. Si le canevas reste noir ou si la page signale un appareil perdu, essayez d’abord <code>?webgl</code> ; <code>?cpu</code> est le dernier recours et transforme le pinceau en aperçu très lent.</p>
+</aside>
+
+<h2>Garder documents et historique légers</h2>
+
+<p>Chaque document ouvert et chaque étape d’historique garde des pixels en mémoire. Fermez les documents inutilisés, recadrez avant une grosse retouche et travaillez en 8 bits par canal pour le Web. Un avertissement de mémoire demande d’enregistrer et de libérer quelque chose, pas de continuer.</p>
+
+<ul>
+<li>Enregistrez ou exportez avant un filtre risqué.</li>
+<li>Revenez en arrière avec <strong>Édition › Annuler</strong> ou le panneau Historique plutôt que de rouvrir un fichier énorme.</li>
+<li>Un nouveau document pour une nouvelle idée ; les onglets coûtent moins cher que la confusion.</li>
+</ul>
+
+<h2>Enregistrement, export et téléchargements</h2>
+
+<p>Dans le navigateur, <strong>Enregistrer</strong> confie le document au téléchargement et <strong>Exporter sous</strong> écrit une copie dans le format choisi. Si aucun fichier n’apparaît, vérifiez la barre de téléchargement, le dossier de téléchargement et un éventuel blocage de fenêtre ou de téléchargement. Le nom du fichier vient du nom du document : nommez-le avant le dernier export.</p>
+
+<aside class="callout in-app">
+<h3>Dans SimplePhoto</h3>
+<p>Enregistrer et exporter passent par le téléchargement du navigateur ; aucun fichier n’est écrit silencieusement dans un dossier. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre ; Exporter sous est dans <strong>Fichier › Exporter</strong>.</p>
+</aside>
+
+<h2>Langue, thème et disposition</h2>
+
+<p>Le sélecteur de langue de la barre de titre règle la langue de l’éditeur et du panneau de tutoriel. L’apparence change le thème sans toucher au document. Dans une fenêtre étroite, le rail d’accueil passe sous le contenu : le tutoriel occupe alors toute la page au lieu de la droite, et le même contrôle Accueil le ferme.</p>
+
+<h2>Quand quelque chose cloche encore</h2>
+
+<ul>
+<li>Rechargez la page de l’extension ; un ancien module resté après une mise à jour est la cause la plus fréquente.</li>
+<li>Ouvrez la console du navigateur et gardez la première ligne d’erreur.</li>
+<li>Vérifiez <strong>Aide › Informations système</strong> pour la version et le moteur de rendu.</li>
+<li>Signalez le problème avec les étapes, la version du navigateur et cette ligne : <strong>Aide › Signaler un problème</strong>.</li>
+</ul>
+
+<aside class="callout ps-only">
+<h3>Notes propres à Photoshop</h3>
+<p>SimplePhoto n’a pas de services cloud Adobe, de bibliothèques Creative Cloud ni de mise à jour automatique des pilotes graphiques. Le dépannage s’arrête au navigateur et au système de fichiers local.</p>
+</aside>
+
+<section class="reading">
+<h2>Pour aller plus loin</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" target="_blank" rel="noopener noreferrer">Adobe : performances et mémoire</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener noreferrer">MDN : API WebGPU</a></li>
+</ul>
+</section>

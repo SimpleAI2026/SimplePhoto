@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" dir="ltr" data-lang="zh-hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>颜色、配置文件与导出 · 教程</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="top">
+    <a class="home" href="../../editor/index.html" aria-label="主页">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+      <span>主页</span>
+    </a>
+    <a class="brand" href="../../editor/index.html">SimplePhoto</a>
+    <span class="tag">教程</span>
+    <div class="lang"><label for="lang-select">语言</label><select id="lang-select" name="lang">
+<option value="en">English</option>
+<option value="ja">日本語</option>
+<option value="zh-hans" selected>简体中文</option>
+<option value="zh-hant">繁體中文</option>
+<option value="fr">Français</option>
+<option value="ko">한국어</option>
+<option value="de">Deutsch</option>
+</select></div>
+  </header>
+  <div class="layout">
+    <nav class="side" aria-label="目录">
+      <h2>目录</h2>
+      <ol>
+        <li><a href="index.html">概览</a></li>
+<li><a href="01-interface.html"><span class="num">01</span>界面与画布</a></li>
+<li><a href="02-open-save.html"><span class="num">02</span>打开、保存与导出</a></li>
+<li><a href="03-crop-resize.html"><span class="num">03</span>裁剪、图像大小与画布大小</a></li>
+<li><a href="04-layers.html"><span class="num">04</span>图层</a></li>
+<li><a href="05-selections.html"><span class="num">05</span>选区工具</a></li>
+<li><a href="06-brushes.html"><span class="num">06</span>画笔与橡皮擦</a></li>
+<li><a href="07-adjustments.html"><span class="num">07</span>色调与颜色调整</a></li>
+<li><a href="08-masks.html"><span class="num">08</span>图层蒙版</a></li>
+<li><a href="09-text.html"><span class="num">09</span>文字</a></li>
+<li><a href="10-transform.html"><span class="num">10</span>变换</a></li>
+<li><a href="11-retouch.html"><span class="num">11</span>修饰、修复与仿制</a></li>
+<li><a href="12-filters-blend.html"><span class="num">12</span>滤镜与混合模式</a></li>
+<li><a href="13-compositing.html"><span class="num">13</span>合成工作流</a></li>
+<li><a href="14-nondestructive.html"><span class="num">14</span>非破坏性编辑</a></li>
+<li><a href="15-shortcuts.html"><span class="num">15</span>快捷键</a></li>
+<li><a href="16-troubleshooting.html"><span class="num">16</span>故障排查与性能</a></li>
+<li><a href="17-color-export.html" aria-current="page"><span class="num">17</span>颜色、配置文件与导出</a></li>
+      </ol>
+    </nav>
+    <main id="main">
+      <p class="kicker">第 17 章 · 输出</p>
+<h1>颜色、配置文件与导出</h1>
+<p class="lead">离开 SimplePhoto 的文件，应该和你屏幕上判断的一致。按模式、配置文件、尺寸、格式的顺序处理；每一步都会改变下一步能承诺什么。</p>
+<h2>颜色模式与位深度</h2>
+<p><strong>图像 › 模式</strong> 决定像素如何描述。网页和大多数屏幕用 RGB 颜色；灰度去掉颜色；CMYK 颜色和 Lab 颜色属于印刷流程。切换模式会转换像素，因此应在关键调色之前完成，而不是之后。网页图片用 8 位/通道；渐变、修饰和较重的调整用 16 位/通道。</p>
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>图像 › 模式 还列出位图、索引颜色、双色调和多通道，以及 8/16/32 位选项。状态栏会显示当前模式和位深度。</p>
+</aside>
+<h2>指定还是转换配置文件</h2>
+<p><strong>编辑 › 指定配置文件…</strong> 只是给像素换标签：仅当像素本来就在那个色彩空间时使用。<strong>编辑 › 转换到配置文件…</strong> 会改变数值并保持外观；把文档转到 sRGB 用于网页，或转到打印机的 CMYK 配置文件用于印刷。屏幕作品保留一份 sRGB 母版，其他输出转换副本。</p>
+<aside class="callout ps-only">
+<h3>仅 Photoshop 的概念</h3>
+<p>软打样只模拟印刷机大概会怎样，不是与印厂的合同。SimplePhoto 没有云端配置文件同步，也没有 Adobe 字体库。</p>
+</aside>
+<h2>校样颜色与色域警告</h2>
+<p><strong>视图 › 校样颜色</strong>（<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>）预览校样设置；<strong>视图 › 色域警告</strong> 标出校样无法复现的颜色。判断颜色前把两者都关掉，并记住警告针对的是校样配置文件，而不是显示器。</p>
+<h2>格式、尺寸与质量</h2>
+<ul>
+<li><strong>PSD/PSB</strong>：保留图层，可继续编辑的母版。</li>
+<li><strong>PNG</strong>：无损、支持透明；截图和界面图。</li>
+<li><strong>JPEG</strong>：体积小、有损；不支持透明。</li>
+<li><strong>WebP</strong>：网页上体积与质量较均衡，支持透明。</li>
+<li><strong>TIFF/PDF</strong>：交换与印刷。</li>
+<li><strong>SVG</strong>：路径与文字，不是像素。</li>
+</ul>
+<p>导出前用 <strong>图像 › 图像大小…</strong> 设定像素尺寸和重新取样。屏幕用途需要清晰图像时，按 CSS 尺寸的两倍导出；印刷则按印厂要求的物理尺寸和分辨率设置。<strong>文件 › 导出 › 导出为…</strong> 会显示格式和选项；<strong>快速导出为 PNG</strong> 不弹对话框，直接写出一份副本。</p>
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>导出和保存一样走浏览器下载流程。先命名文档；浏览器询问时选择文件夹；到下载栏确认副本。</p>
+</aside>
+<h2>一份简短的导出清单</h2>
+<ol>
+<li>应用或取消变换、裁剪和文字编辑。</li>
+<li>转换到输出配置文件（网页用 sRGB）。</li>
+<li>设置像素尺寸，只重新取样一次。</li>
+<li>选择格式和质量；保留分层母版。</li>
+<li>打开导出文件确认最终内容。</li>
+</ol>
+<section class="reading">
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" rel="noopener noreferrer" target="_blank">Adobe：颜色管理</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" rel="noopener noreferrer" target="_blank">Adobe：导出图像</a></li>
+</ul>
+</section>
+
+      <nav class="pager">
+<a href="16-troubleshooting.html">上一章：故障排查与性能</a>
+</nav>
+    </main>
+  </div>
+  <script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<p class="kicker">Chapitre 17 · Sortie</p>
+<h1>Couleur, profils et export</h1>
+
+<p class="lead">Ce qui quitte SimplePhoto doit correspondre à ce que vous avez jugé à l’écran. Réglez le mode, le profil, la taille, puis le format ; chaque étape change ce que la suivante peut promettre.</p>
+
+<h2>Mode colorimétrique et profondeur</h2>
+
+<p><strong>Image › Mode</strong> décide de la description des pixels. RVB est le choix par défaut pour le Web et la plupart des écrans ; Niveaux de gris retire la couleur ; CMJN et Lab appartiennent aux flux d’impression. Changer de mode convertit les pixels : faites-le avant les retouches critiques, pas après. Utilisez 8 bits/couche pour le Web et 16 bits/couche pour les dégradés, la retouche et les réglages lourds.</p>
+
+<aside class="callout in-app">
+<h3>Dans SimplePhoto</h3>
+<p>Image › Mode liste aussi Bitmap, Couleurs indexées, Bichromie et Multicouche, ainsi que les lignes 8/16/32 bits. La barre d’état indique le mode et la profondeur actifs.</p>
+</aside>
+
+<h2>Attribuer ou convertir un profil</h2>
+
+<p><strong>Édition › Attribuer un profil…</strong> change l’étiquette des pixels : à n’utiliser que s’ils sont déjà dans cet espace. <strong>Édition › Convertir en profil…</strong> change les valeurs pour conserver l’aspect ; utilisez-le pour passer en sRVB pour le Web ou dans le profil CMJN de l’imprimeur. Gardez un original sRVB pour l’écran et convertissez des copies pour les autres sorties.</p>
+
+<aside class="callout ps-only">
+<h3>Notes propres à Photoshop</h3>
+<p>L’épreuve écran montre ce que l’imprimeur devrait faire ; ce n’est pas un contrat avec l’imprimerie. SimplePhoto n’a pas de synchronisation de profils dans le cloud ni de bibliothèque de polices Adobe.</p>
+</aside>
+
+<h2>Épreuve des couleurs et gamut</h2>
+
+<p><strong>Affichage › Couleurs d’épreuve</strong> (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>) prévisualise le réglage d’épreuve ; <strong>Affichage › Avertissement de gamut</strong> colore les teintes que l’épreuve ne peut pas rendre. Désactivez les deux avant de juger la couleur, et retenez que l’avertissement concerne le profil d’épreuve, pas l’écran.</p>
+
+<h2>Format, taille et qualité</h2>
+
+<ul>
+<li><strong>PSD/PSB</strong> : conserve les calques ; l’original éditable.</li>
+<li><strong>PNG</strong> : sans perte, avec transparence ; captures et interfaces.</li>
+<li><strong>JPEG</strong> : petit et destructif ; sans transparence.</li>
+<li><strong>WebP</strong> : bon équilibre taille/qualité pour le Web, avec alpha.</li>
+<li><strong>TIFF/PDF</strong> : échange et impression.</li>
+<li><strong>SVG</strong> : tracés et texte, pas de pixels.</li>
+</ul>
+
+<p>Avant d’exporter, <strong>Image › Taille de l’image…</strong> règle les dimensions en pixels et la rééchantillonnage. Pour l’écran, exportez au double de la taille CSS pour des images nettes ; pour l’impression, utilisez la taille et la résolution demandées par l’imprimeur. <strong>Fichier › Exporter › Exporter sous…</strong> affiche le format et ses options ; <strong>Exportation rapide en PNG</strong> écrit une copie sans dialogue.</p>
+
+<aside class="callout in-app">
+<h3>Dans SimplePhoto</h3>
+<p>Les exports passent par le téléchargement du navigateur, comme l’enregistrement. Nommez le document, choisissez le dossier dans le navigateur si on vous le demande, et vérifiez la copie dans la barre de téléchargement.</p>
+</aside>
+
+<h2>Une courte liste d’export</h2>
+
+<ol>
+<li>Validez ou annulez transformations, recadrages et texte.</li>
+<li>Convertissez dans le profil de sortie (sRVB pour le Web).</li>
+<li>Réglez la taille en pixels et ne rééchantillonnez qu’une fois.</li>
+<li>Choisissez le format et la qualité ; gardez un original avec calques.</li>
+<li>Ouvrez une fois le fichier exporté pour confirmer le résultat.</li>
+</ol>
+
+<section class="reading">
+<h2>Pour aller plus loin</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" target="_blank" rel="noopener noreferrer">Adobe : gestion des couleurs</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" target="_blank" rel="noopener noreferrer">Adobe : exporter des images</a></li>
+</ul>
+</section>

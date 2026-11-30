@@ -1,0 +1,58 @@
+<p class="kicker">第 16 章 · ヘルプ</p>
+<h1>トラブルシューティングと動作を軽くする</h1>
+
+<p class="lead">キャンバスが重い、コマンドが期待通りに動かないときは、まず描画バックエンド、メモリ、ブラウザの順に確認します。この章は上から試せる短いチェックリストです。</p>
+
+<h2>描画バックエンドを選ぶ</h2>
+
+<p>SimplePhoto は WebGPU を優先し、利用できなければ WebGL2 に、さらに CPU キャンバスにも切り替えられます。編集画面の URL の末尾に <code>?webgl</code> または <code>?cpu</code> を付けると、互換性重視の遅い経路を強制できます。URL を変えたらページを開き直してください。</p>
+
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>拡張機能が開くのは <code>editor/index.html</code> です。キャンバスが真っ黒なまま、またはデバイス喪失の表示が出る場合は、まず <code>?webgl</code> を試します。<code>?cpu</code> は最後の手段で、ブラシ作業が非常に遅いプレビューになります。</p>
+</aside>
+
+<h2>文書と履歴を軽く保つ</h2>
+
+<p>開いている文書と履歴の各ステップはメモリを使います。使っていない文書は閉じ、大きなレタッチの前に切り抜き、Web 用画像は 8 ビット/チャンネルにします。メモリ警告は「保存して何かを解放してください」という合図で、続行の合図ではありません。</p>
+
+<ul>
+<li>危険なフィルタを試す前に保存または書き出しをする。</li>
+<li><strong>編集 › 元に戻す</strong> や履歴パネルで戻り、巨大なファイルを開き直さない。</li>
+<li>新しいアイデアには新しい文書を使う。タブは混乱より安い。</li>
+</ul>
+
+<h2>保存・書き出し・ダウンロード</h2>
+
+<p>ブラウザでは <strong>保存</strong> が文書をダウンロードとして渡し、<strong>書き出し</strong> が選んだ形式のコピーを書き出します。ファイルが出ないときは、ダウンロードバー、ダウンロード先、ポップアップやダウンロードのブロックを確認します。ファイル名は文書名から付くので、最後の書き出し前に文書名を決めます。</p>
+
+<aside class="callout in-app">
+<h3>SimplePhoto では</h3>
+<p>保存も書き出しもブラウザのダウンロードを使います。フォルダへ静かに書き戻すことはありません。<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> で保存、書き出しは <strong>ファイル › 書き出し</strong> にあります。</p>
+</aside>
+
+<h2>言語・テーマ・レイアウト</h2>
+
+<p>タイトルバーの言語選択は、エディタとチュートリアルパネルの両方の表示言語を決めます。外観はテーマだけを変え、文書には触れません。ウィンドウが狭いとホームのレールが内容の下へ移り、チュートリアルは右側ではなくページ全体を占めます。閉じる操作は同じホームです。</p>
+
+<h2>それでもおかしいとき</h2>
+
+<ul>
+<li>拡張機能のページを再読み込みする。更新後に古いモジュールが残るのがよくある原因です。</li>
+<li>ブラウザのコンソールを開き、最初のエラー行を控える。</li>
+<li><strong>ヘルプ › システム情報</strong> でバージョンとレンダラーを確認する。</li>
+<li>手順、ブラウザのバージョン、コンソールの行を添えて <strong>ヘルプ › 問題を報告</strong> から報告する。</li>
+</ul>
+
+<aside class="callout ps-only">
+<h3>Photoshop との違い</h3>
+<p>SimplePhoto には Adobe のクラウドサービス、Creative Cloud ライブラリ、GPU ドライバの自動更新はありません。トラブルシューティングはブラウザとローカルファイルの範囲で止まります。</p>
+</aside>
+
+<section class="reading">
+<h2>参考リンク</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" target="_blank" rel="noopener noreferrer">Adobe: パフォーマンスとメモリ</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener noreferrer">MDN: WebGPU API</a></li>
+</ul>
+</section>

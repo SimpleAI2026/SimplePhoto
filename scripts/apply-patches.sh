@@ -19,6 +19,9 @@ if [[ "$HEAD" != "$PIN" ]]; then
   exit 1
 fi
 git reset --hard "$PIN"
+# Patches that add files (e.g. 0005's home_samples.rs) leave them untracked; a reset alone keeps
+# them, so the next apply would fail on "already exists". Ignored paths (target/, dist/) stay.
+git clean -fdq
 
 shopt -s nullglob
 patches=("$PATCH_DIR"/*.patch)

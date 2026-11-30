@@ -1,30 +1,52 @@
+/*
+ * SimplePhoto tutorials — themed from the editor.
+ *
+ * The defaults below mirror the app's Pro dark theme; the editor sends its current theme's
+ * colours (`simplephoto:tutorials-theme`) and they replace every variable while the page is
+ * embedded in the Learn panel. `--accent-text` is the readable tint of the accent on the
+ * current surface; `--text-soft` is body copy between `--ink` and `--paper`.
+ */
 :root {
-  --bg: #f1ebe1;
-  --paper: #fbf7f0;
-  --ink: #1c1915;
-  --muted: #5e574e;
-  --line: #d8d0c2;
-  --accent: #8e3429;
-  --accent-soft: #f3e2d8;
-  --ok: #215744;
-  --ok-soft: #e3efe8;
-  --warn: #7a4e10;
-  --warn-soft: #f6ead0;
-  --side: #efe8db;
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --paper: #2b2b2b;
+  --side: #282828;
+  --header: #323232;
+  --field: #242424;
+  --ink: #dedede;
+  --muted: #b2b2b2;
+  --text-soft: #cfcfcf;
+  --line: #3d3d3d;
+  --line-strong: #4a4a4a;
+  --accent: #378ef0;
+  --accent-text: #6fb2f8;
+  --accent-soft: #24344a;
+  --ok: #85dc6a;
+  --ok-soft: #22332a;
+  --ok-line: #3c5a46;
+  --warn: #e8b046;
+  --warn-soft: #362d1d;
+  --warn-line: #5c4a28;
   --max: 76rem;
   --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif;
   --serif: "Iowan Old Style", Palatino, "Songti SC", "Source Han Serif SC", "Noto Serif SC", Georgia, serif;
 }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--serif);
   color: var(--ink);
   background:
-    radial-gradient(1200px 500px at 10% -10%, #e7d9c8 0%, transparent 55%),
+    radial-gradient(1200px 500px at 10% -10%, color-mix(in srgb, var(--header) 28%, var(--bg)) 0%, transparent 55%),
     var(--bg);
   line-height: 1.65;
   font-size: 17px;
+}
+::selection { background: var(--accent); color: #ffffff; }
+a:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 .skip {
   position: absolute; left: -999px; top: 0;
@@ -34,9 +56,9 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 28px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--line);
-  background: rgba(251, 247, 240, 0.9);
+  background: color-mix(in srgb, var(--header) 94%, transparent);
   backdrop-filter: blur(8px);
   position: sticky; top: 0; z-index: 5;
 }
@@ -46,10 +68,10 @@ body {
   gap: 6px;
   flex: none;
   padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--field);
   font-family: var(--sans);
   font-size: 0.82rem;
   line-height: 1.2;
@@ -89,7 +111,7 @@ body {
 .lang button {
   font-family: var(--sans);
   font-size: 0.78rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--muted);
   padding: 5px 10px;
@@ -97,16 +119,16 @@ body {
   cursor: pointer;
 }
 .lang button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
 }
 .layout {
   display: grid;
   grid-template-columns: 16.5rem minmax(0, 1fr);
   max-width: var(--max);
   margin: 0 auto;
-  min-height: calc(100vh - 57px);
+  min-height: calc(100vh - 49px);
 }
 .side {
   background: var(--side);
@@ -131,9 +153,9 @@ body {
   font-size: 0.88rem;
   line-height: 1.35;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
-.side a:hover { background: rgba(255,255,255,0.55); }
+.side a:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .side a[aria-current="page"] {
   background: var(--paper);
   box-shadow: inset 3px 0 0 var(--accent);
@@ -143,14 +165,14 @@ body {
 main {
   background: var(--paper);
   padding: 2.4rem 2.6rem 4rem;
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.02);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
 }
 .kicker {
   font-family: var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.72rem;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 0 0 8px;
 }
 h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.8rem; font-weight: 600; }
@@ -162,15 +184,17 @@ code, kbd {
   font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.86em;
 }
+code { color: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
 kbd {
-  border: 1px solid var(--line);
-  background: #fff;
+  border: 1px solid var(--line-strong);
+  background: var(--field);
+  color: var(--ink);
   padding: 0.05em 0.4em;
   border-radius: 4px;
-  box-shadow: 0 1px 0 var(--line);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--bg) 70%, #000000);
 }
 .callout {
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 0.9rem 1rem 0.3rem;
   margin: 1.1rem 0 1.3rem;
   border: 1px solid transparent;
@@ -182,9 +206,9 @@ kbd {
   text-transform: uppercase;
   margin: 0 0 0.45rem;
 }
-.callout.in-app { background: var(--ok-soft); border-color: #c5ddd0; }
+.callout.in-app { background: var(--ok-soft); border-color: var(--ok-line); }
 .callout.in-app h3 { color: var(--ok); }
-.callout.ps-only { background: var(--warn-soft); border-color: #ead8a8; }
+.callout.ps-only { background: var(--warn-soft); border-color: var(--warn-line); }
 .callout.ps-only h3 { color: var(--warn); }
 .reading {
   margin-top: 2.4rem;
@@ -192,7 +216,7 @@ kbd {
   border-top: 1px solid var(--line);
 }
 .reading h2 { margin-top: 0; }
-.reading a { color: var(--accent); }
+.reading a { color: var(--accent-text); }
 .pager {
   display: flex; justify-content: space-between; gap: 12px;
   margin-top: 2.2rem;
@@ -200,7 +224,8 @@ kbd {
   font-size: 0.9rem;
 }
 .pager a { color: var(--ink); }
-.lead { font-size: 1.08rem; color: #332e28; }
+.pager a:hover { color: var(--accent-text); }
+.lead { font-size: 1.08rem; color: var(--text-soft); }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -209,9 +234,9 @@ kbd {
 }
 .cards a {
   display: block;
-  background: #fff;
+  background: var(--side);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 0.9rem 1rem;
   text-decoration: none;
   color: var(--ink);
@@ -245,18 +270,27 @@ html[data-lang="en"] .zh { display: none; }
   height: 2rem;
   margin: 0;
   padding: 0 1.6rem 0 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   color: var(--ink);
+  background-color: var(--field);
   max-width: 16rem;
   appearance: none;
   -webkit-appearance: none;
-  background-color: #fff;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231c1915' d='M1.15 1.4L6 6.25 10.85 1.4' stroke='%231c1915' stroke-width='1.2' fill-opacity='0' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23dedede' d='M1.15 1.4L6 6.25 10.85 1.4' stroke='%23dedede' stroke-width='1.2' fill-opacity='0' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.45rem center;
   background-size: 0.7rem 0.45rem;
 }
+:root[data-theme="light"] .lang select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231c1915' d='M1.15 1.4L6 6.25 10.85 1.4' stroke='%231c1915' stroke-width='1.2' fill-opacity='0' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Home › Learn fills the page right of the editor rail: the app rail and its title-bar language
+   picker replace this page's header, so only the contents column and the chapter show, and the
+   layout stretches to the whole panel width. */
+html.embedded-panel .top { display: none; }
+html.embedded-panel .layout { max-width: none; margin: 0; min-height: 100vh; }
+
 /* Trampoline */
 body.trampoline { display: flex; min-height: 100vh; align-items: center; justify-content: center; }
 body.trampoline p { font-family: var(--sans); color: var(--muted); }

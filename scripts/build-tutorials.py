@@ -31,6 +31,8 @@ CHAPTERS = [
     "13-compositing",
     "14-nondestructive",
     "15-shortcuts",
+    "16-troubleshooting",
+    "17-color-export",
 ]
 
 CHAPTER_SECTIONS = {
@@ -49,6 +51,8 @@ CHAPTER_SECTIONS = {
     "13-compositing": "intermediate",
     "14-nondestructive": "intermediate",
     "15-shortcuts": "reference",
+    "16-troubleshooting": "help",
+    "17-color-export": "output",
 }
 
 

@@ -89,6 +89,24 @@
       "fr": "Référence",
       "ko": "참고",
       "de": "Referenz"
+    },
+    "help": {
+      "en": "Help",
+      "ja": "ヘルプ",
+      "zh-hans": "帮助",
+      "zh-hant": "說明",
+      "fr": "Aide",
+      "ko": "도움말",
+      "de": "Hilfe"
+    },
+    "output": {
+      "en": "Output",
+      "ja": "出力",
+      "zh-hans": "输出",
+      "zh-hant": "輸出",
+      "fr": "Sortie",
+      "ko": "출력",
+      "de": "Ausgabe"
     }
   },
   "headings": {
@@ -282,6 +300,24 @@
       "fr": "Liste compacte des raccourcis",
       "ko": "단축키 한눈에 보기",
       "de": "Kompakte Tastenliste"
+    },
+    "16-troubleshooting": {
+      "en": "Fix a slow canvas, a missing download, or a stuck panel",
+      "ja": "重いキャンバス、保存できない、固まったパネルを直す",
+      "zh-hans": "画布卡顿、下载失败、面板异常的排查",
+      "zh-hant": "畫布卡頓、下載失敗、面板異常的排查",
+      "fr": "Canvas lent, téléchargement absent, panneau bloqué",
+      "ko": "느린 캔버스, 다운로드 실패, 멈춘 패널 해결",
+      "de": "Langsame Leinwand, fehlender Download, hängendes Panel"
+    },
+    "17-color-export": {
+      "en": "Mode, profile, size, and format before the file leaves",
+      "ja": "書き出す前のモード・プロファイル・サイズ・形式",
+      "zh-hans": "导出前的模式、配置文件、尺寸与格式",
+      "zh-hant": "匯出前的模式、設定檔、尺寸與格式",
+      "fr": "Mode, profil, taille et format avant l’export",
+      "ko": "내보내기 전 모드, 프로파일, 크기, 형식",
+      "de": "Modus, Profil, Größe und Format vor dem Export"
     }
   }
 }

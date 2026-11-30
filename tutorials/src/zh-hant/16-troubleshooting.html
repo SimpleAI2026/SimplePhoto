@@ -1,0 +1,58 @@
+<p class="kicker">第 16 章 · 說明</p>
+<h1>疑難排解與效能</h1>
+
+<p class="lead">畫布變慢或指令沒有照預期運作時，先檢查畫布後端、記憶體和瀏覽器。這一章是一份可以照順序執行的檢查清單。</p>
+
+<h2>選擇合適的畫布後端</h2>
+
+<p>SimplePhoto 優先使用 WebGPU；瀏覽器不支援時退回 WebGL2，也可以使用 CPU 畫布。在編輯器 URL 後加上 <code>?webgl</code> 或 <code>?cpu</code>，可以強制使用較相容但較慢的路徑來排查顯示卡驅動問題。修改 URL 後重新開啟編輯器頁面。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>擴充功能開啟的是 <code>editor/index.html</code>。如果畫布全黑或提示裝置遺失，先試 <code>?webgl</code>；<code>?cpu</code> 是最後手段，畫筆會變成很慢的預覽。</p>
+</aside>
+
+<h2>讓文件與歷史記錄保持輕量</h2>
+
+<p>每個開啟的文件、每一步歷史記錄都會佔用記憶體。不用的文件及時關閉；大幅修圖前先裁切；網頁圖片使用 8 位元/通道即可。出現記憶體警告時應儲存並釋放一些內容，而不是繼續加碼。</p>
+
+<ul>
+<li>嘗試高風險濾鏡前先儲存或匯出。</li>
+<li>用 <strong>編輯 › 還原</strong> 或歷史記錄面板逐步退回，不要反覆重開超大檔案。</li>
+<li>新想法用新文件；多開標籤比一團亂更省心。</li>
+</ul>
+
+<h2>儲存、匯出與下載</h2>
+
+<p>瀏覽器裡的 <strong>儲存</strong> 會把文件交給瀏覽器下載；<strong>匯出為</strong> 依所選格式寫出一份副本。如果沒有檔案出現，檢查瀏覽器的下載列、下載資料夾，以及是否被彈出視窗或下載攔截。檔名來自文件名稱，最終匯出前先命名。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>儲存與匯出都走瀏覽器下載流程，不會靜默寫回某個資料夾。<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存；匯出為在 <strong>檔案 › 匯出</strong> 中。</p>
+</aside>
+
+<h2>語言、主題與版面</h2>
+
+<p>頂欄的語言選擇器同時決定編輯器和教學面板的介面語言；外觀只改變主題，不影響文件。視窗較窄時，首頁導覽會移到內容下方，教學面板改為佔滿整個頁面；同一個首頁按鈕仍然可以關閉它。</p>
+
+<h2>還不對時怎麼辦</h2>
+
+<ul>
+<li>重新載入擴充功能頁面；更新後殘留的舊模組是最常見原因。</li>
+<li>開啟瀏覽器主控台，保留第一條錯誤訊息。</li>
+<li>在 <strong>說明 › 系統資訊</strong> 中確認版本與算繪器。</li>
+<li>回報問題時附上重現步驟、瀏覽器版本和主控台錯誤：<strong>說明 › 回報問題</strong>。</li>
+</ul>
+
+<aside class="callout ps-only">
+<h3>和 Photoshop 不同的地方</h3>
+<p>SimplePhoto 沒有 Adobe 雲端服務、Creative Cloud 資料庫，也不會自動更新顯示卡驅動；排解到瀏覽器和本機檔案系統為止。</p>
+</aside>
+
+<section class="reading">
+<h2>延伸閱讀</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" target="_blank" rel="noopener noreferrer">Adobe：效能與記憶體</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener noreferrer">MDN：WebGPU API</a></li>
+</ul>
+</section>

@@ -5,6 +5,30 @@
   var SET = {};
   SUPPORTED.forEach(function (c) { SET[c] = true; });
 
+  // The editor posts its theme's colours (and whether it is dark) into the panel; apply them as
+  // CSS variables so the tutorial follows the selected theme, not just its default dark palette.
+  function applyTheme(data) {
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data);
+      } catch (e) {
+        return;
+      }
+    }
+    if (!data || data.type !== "simplephoto:tutorials-theme" || !data.colors) return;
+    var root = document.documentElement;
+    root.dataset.theme = data.dark ? "dark" : "light";
+    for (var name in data.colors) {
+      if (Object.prototype.hasOwnProperty.call(data.colors, name)) {
+        root.style.setProperty(name, data.colors[name]);
+      }
+    }
+  }
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) return;
+    applyTheme(event.data);
+  });
+
   function candidates(tag) {
     if (!tag) return [];
     var base = String(tag).split(/[.@]/)[0].replace(/_/g, "-").toLowerCase();
@@ -114,6 +138,33 @@
     }
   }
   persist(folder);
+
+  // Home › Learn opens these pages in an iframe inside the editor (same window, editor still
+  // loaded). The shell marks a "panel" (the area right of the app rail, rail beside it) or a
+  // "page" (the body, this page's header kept); the mark lives on the host iframe, so it survives
+  // navigation between chapters. In a panel the app rail's Home closes the view and the editor's
+  // title-bar language picker is the language control; this page's header is hidden. As a page,
+  // this page's header stays and its Home control asks the shell to close it.
+  var embedded = window.parent && window.parent !== window;
+  if (embedded) {
+    document.documentElement.classList.add("embedded");
+    var host = null;
+    try {
+      host = window.frameElement;
+    } catch (e) {}
+    var mode = host && host.getAttribute ? host.getAttribute("data-embed") : "";
+    if (mode === "panel") {
+      document.documentElement.classList.add("embedded-panel");
+    }
+    var goHome = function (event) {
+      event.preventDefault();
+      try {
+        window.parent.postMessage("simplephoto:tutorials-home", "*");
+      } catch (e) {}
+    };
+    var exits = document.querySelectorAll("a.home, a.brand");
+    for (var i = 0; i < exits.length; i++) exits[i].addEventListener("click", goHome);
+  }
 
   var select = document.querySelector(".lang select");
   if (select) {

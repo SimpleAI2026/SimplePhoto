@@ -1,0 +1,62 @@
+<p class="kicker">第 17 章 · 輸出</p>
+<h1>顏色、設定檔與匯出</h1>
+
+<p class="lead">離開 SimplePhoto 的檔案，應該和你螢幕上判斷的一致。依模式、設定檔、尺寸、格式的順序處理；每一步都會改變下一步能承諾什麼。</p>
+
+<h2>顏色模式與位元深度</h2>
+
+<p><strong>影像 › 模式</strong> 決定像素如何描述。網頁和大多數螢幕用 RGB 顏色；灰階去掉顏色；CMYK 顏色和 Lab 顏色屬於印刷流程。切換模式會轉換像素，因此應在關鍵調色之前完成，而不是之後。網頁圖片用 8 位元/通道；漸層、修飾和較重的調整用 16 位元/通道。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>影像 › 模式 還列出點陣圖、索引顏色、雙色調和多通道，以及 8/16/32 位元選項。狀態列會顯示目前模式和位元深度。</p>
+</aside>
+
+<h2>指定還是轉換設定檔</h2>
+
+<p><strong>編輯 › 指定設定檔…</strong> 只是替像素換標籤：僅當像素本來就在那個色彩空間時使用。<strong>編輯 › 轉換到設定檔…</strong> 會改變數值並保持外觀；把文件轉到 sRGB 用於網頁，或轉到印表機的 CMYK 設定檔用於印刷。螢幕作品保留一份 sRGB 母版，其他輸出轉換副本。</p>
+
+<aside class="callout ps-only">
+<h3>和 Photoshop 不同的地方</h3>
+<p>軟式打樣只模擬印刷機大概會怎樣，不是與印廠的合約。SimplePhoto 沒有雲端設定檔同步，也沒有 Adobe 字型庫。</p>
+</aside>
+
+<h2>校樣顏色與色域警告</h2>
+
+<p><strong>檢視 › 校樣顏色</strong>（<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>）預覽校樣設定；<strong>檢視 › 色域警告</strong> 標出校樣無法重現的顏色。判斷顏色前把兩者都關掉，並記住警告針對的是校樣設定檔，而不是螢幕。</p>
+
+<h2>格式、尺寸與品質</h2>
+
+<ul>
+<li><strong>PSD/PSB</strong>：保留圖層，可繼續編輯的母版。</li>
+<li><strong>PNG</strong>：無損、支援透明；截圖和介面圖。</li>
+<li><strong>JPEG</strong>：體積小、有損；不支援透明。</li>
+<li><strong>WebP</strong>：網頁上體積與品質較均衡，支援透明。</li>
+<li><strong>TIFF/PDF</strong>：交換與印刷。</li>
+<li><strong>SVG</strong>：路徑與文字，不是像素。</li>
+</ul>
+
+<p>匯出前用 <strong>影像 › 影像尺寸…</strong> 設定像素尺寸和重新取樣。螢幕用途需要清晰影像時，依 CSS 尺寸的兩倍匯出；印刷則依印廠要求的實體尺寸和解析度設定。<strong>檔案 › 匯出 › 匯出為…</strong> 會顯示格式和選項；<strong>快速匯出為 PNG</strong> 不彈對話框，直接寫出一份副本。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>匯出和儲存一樣走瀏覽器下載流程。先命名文件；瀏覽器詢問時選擇資料夾；到下載列確認副本。</p>
+</aside>
+
+<h2>一份簡短的匯出清單</h2>
+
+<ol>
+<li>套用或取消變形、裁切和文字編輯。</li>
+<li>轉換到輸出設定檔（網頁用 sRGB）。</li>
+<li>設定像素尺寸，只重新取樣一次。</li>
+<li>選擇格式和品質；保留分層母版。</li>
+<li>開啟匯出檔案確認最終內容。</li>
+</ol>
+
+<section class="reading">
+<h2>延伸閱讀</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" target="_blank" rel="noopener noreferrer">Adobe：顏色管理</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" target="_blank" rel="noopener noreferrer">Adobe：匯出影像</a></li>
+</ul>
+</section>

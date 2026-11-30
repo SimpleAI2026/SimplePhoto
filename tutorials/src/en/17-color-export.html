@@ -1,0 +1,62 @@
+<p class="kicker">Chapter 17 · Output</p>
+<h1>Color, profiles, and export</h1>
+
+<p class="lead">What leaves SimplePhoto should match what you judged on screen. Work through mode, profile, size, and format in that order; each step changes what the next one can promise.</p>
+
+<h2>Color mode and bit depth</h2>
+
+<p><strong>Image › Mode</strong> sets how pixels are described. RGB Color is the right default for the web and most screens; Grayscale removes color; CMYK Color and Lab Color belong to print workflows. Changing the mode converts pixels, so do it before color-critical edits, not after. Use 8 Bits/Channel for web images and 16 Bits/Channel for gradients, retouching, and heavy adjustments.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Image › Mode also lists Bitmap, Indexed Color, Duotone, and Multichannel, plus the 8/16/32-bit rows. The status bar reports the active mode and depth.</p>
+</aside>
+
+<h2>Assign or convert a profile</h2>
+
+<p><strong>Edit › Assign Profile…</strong> relabels the pixels: use it only when they already are in that space. <strong>Edit › Convert to Profile…</strong> changes the numbers so the image keeps its appearance; use it to move a document into sRGB for the web or into the printer's CMYK profile for print. Keep one sRGB master for screen work and convert copies for other outputs.</p>
+
+<aside class="callout ps-only">
+<h3>Photoshop-only notes</h3>
+<p>Soft proofing shows what a printer should do; it is not a contract with the press. SimplePhoto has no cloud profile sync or Adobe font library.</p>
+</aside>
+
+<h2>Proof colors and gamut</h2>
+
+<p><strong>View › Proof Colors</strong> (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>) previews the proof setup; <strong>View › Gamut Warning</strong> paints the colors the proof cannot reproduce. Turn both off before judging color, and remember that a warning is about the proof profile, not about the monitor.</p>
+
+<h2>Format, size, and quality</h2>
+
+<ul>
+<li><strong>PSD/PSB</strong>: keeps layers; the editable master.</li>
+<li><strong>PNG</strong>: lossless with transparency; screenshots and UI.</li>
+<li><strong>JPEG</strong>: small and lossy; no transparency.</li>
+<li><strong>WebP</strong>: a good size/quality balance for the web, with alpha.</li>
+<li><strong>TIFF/PDF</strong>: interchange and print.</li>
+<li><strong>SVG</strong>: paths and type, not pixels.</li>
+</ul>
+
+<p>Use <strong>Image › Image Size…</strong> to set pixel dimensions and resampling before export. For screens, export at twice the CSS size when you need sharp images; for print, set the physical size and resolution the printer asks for. <strong>File › Export › Export As…</strong> shows the format and its options; <strong>Quick Export as PNG</strong> writes a copy without the dialog.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Exports use the browser download flow, like Save. Name the document first, choose the folder in the browser if asked, and check the download shelf for the copy.</p>
+</aside>
+
+<h2>A short export checklist</h2>
+
+<ol>
+<li>Commit or cancel transforms, crops, and text edits.</li>
+<li>Convert to the output profile (sRGB for the web).</li>
+<li>Set the pixel size and resample once.</li>
+<li>Choose the format and quality; keep a layered master.</li>
+<li>Open the exported file once to confirm what shipped.</li>
+</ol>
+
+<section class="reading">
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" target="_blank" rel="noopener noreferrer">Adobe: color management</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" target="_blank" rel="noopener noreferrer">Adobe: exporting images</a></li>
+</ul>
+</section>

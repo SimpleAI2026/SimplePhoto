@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting and performance · Tutorials</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="home" href="../../editor/index.html" aria-label="Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="brand" href="../../editor/index.html">SimplePhoto</a>
+    <span class="tag">Tutorials</span>
+    <div class="lang"><label for="lang-select">Language</label><select id="lang-select" name="lang">
+<option value="en" selected>English</option>
+<option value="ja">日本語</option>
+<option value="zh-hans">简体中文</option>
+<option value="zh-hant">繁體中文</option>
+<option value="fr">Français</option>
+<option value="ko">한국어</option>
+<option value="de">Deutsch</option>
+</select></div>
+  </header>
+  <div class="layout">
+    <nav class="side" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="index.html">Overview</a></li>
+<li><a href="01-interface.html"><span class="num">01</span>Interface and the canvas</a></li>
+<li><a href="02-open-save.html"><span class="num">02</span>Open, save, and export</a></li>
+<li><a href="03-crop-resize.html"><span class="num">03</span>Crop, image size, and canvas size</a></li>
+<li><a href="04-layers.html"><span class="num">04</span>Layers</a></li>
+<li><a href="05-selections.html"><span class="num">05</span>Selection tools</a></li>
+<li><a href="06-brushes.html"><span class="num">06</span>Brushes and the eraser</a></li>
+<li><a href="07-adjustments.html"><span class="num">07</span>Tone and color adjustments</a></li>
+<li><a href="08-masks.html"><span class="num">08</span>Layer masks</a></li>
+<li><a href="09-text.html"><span class="num">09</span>Type and text</a></li>
+<li><a href="10-transform.html"><span class="num">10</span>Transform</a></li>
+<li><a href="11-retouch.html"><span class="num">11</span>Retouch, heal, and clone</a></li>
+<li><a href="12-filters-blend.html"><span class="num">12</span>Filters and blend modes</a></li>
+<li><a href="13-compositing.html"><span class="num">13</span>Compositing workflow</a></li>
+<li><a href="14-nondestructive.html"><span class="num">14</span>Non-destructive editing</a></li>
+<li><a href="15-shortcuts.html"><span class="num">15</span>Keyboard shortcuts</a></li>
+<li><a href="16-troubleshooting.html" aria-current="page"><span class="num">16</span>Troubleshooting and performance</a></li>
+<li><a href="17-color-export.html"><span class="num">17</span>Color, profiles, and export</a></li>
+      </ol>
+    </nav>
+    <main id="main">
+      <p class="kicker">Chapter 16 · Help</p>
+<h1>Troubleshooting and performance</h1>
+<p class="lead">When the canvas feels slow or a command does not behave as expected, check the canvas backend, memory, and the browser first. This chapter is a short checklist you can work through in order.</p>
+<h2>Pick the right canvas backend</h2>
+<p>SimplePhoto draws with WebGPU when the browser offers it, falls back to WebGL2, and can run a CPU canvas. Add <code>?webgl</code> or <code>?cpu</code> to the editor URL to force the more compatible, slower paths while you diagnose a driver problem. Reopen the editor page after changing the URL.</p>
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>The extension opens <code>editor/index.html</code>. If the canvas stays black or the page reports a lost device, try <code>?webgl</code> first; <code>?cpu</code> is the last resort and turns brush work into a slow preview.</p>
+</aside>
+<h2>Keep documents and history light</h2>
+<p>Every open document and every history step keeps pixels in memory. Close documents you are not editing, crop before very large retouches, and use 8 bits per channel for web images. A memory warning is a request to save and free something, not a challenge to continue.</p>
+<ul>
+<li>Save or export before trying a risky filter.</li>
+<li>Step back with <strong>Edit › Undo</strong> or the History panel instead of reopening a huge file.</li>
+<li>Start a new document for a new idea; open tabs are cheaper than confusion.</li>
+</ul>
+<h2>Save, export, and downloads</h2>
+<p>In the browser, <strong>Save</strong> hands the document to the browser as a download; <strong>Export As</strong> writes a copy in the format you choose. If no file appears, check the download shelf, the download folder, and whether a pop-up or download blocker stopped the page. The file name comes from the document name, so name the document before the final export.</p>
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Save and Export both use the browser download flow; there is no silent write back to a folder. <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> saves; Export As is in <strong>File › Export</strong>.</p>
+</aside>
+<h2>Language, theme, and layout</h2>
+<p>The title-bar language picker sets the interface language for the editor and for the tutorial panel. Appearance changes the theme without touching the document. On a narrow window the Home rail moves below the content, so the tutorial takes the whole page instead of the right side; the same Home control still closes it.</p>
+<h2>When something still looks wrong</h2>
+<ul>
+<li>Reload the extension page; a stale module after an update is the most common cause.</li>
+<li>Open the browser console and keep the first error line.</li>
+<li>Check <strong>Help › System Info</strong> for the version and renderer the app reports.</li>
+<li>Report the problem with steps, the browser version, and that console line: <strong>Help › Report an Issue</strong>.</li>
+</ul>
+<aside class="callout ps-only">
+<h3>Photoshop-only notes</h3>
+<p>SimplePhoto has no Adobe cloud services, Creative Cloud libraries, or automatic GPU-driver updates. Troubleshooting stops at the browser and the local file system.</p>
+</aside>
+<section class="reading">
+<h2>Further reading</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" rel="noopener noreferrer" target="_blank">Adobe: performance and memory</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" rel="noopener noreferrer" target="_blank">MDN: WebGPU API</a></li>
+</ul>
+</section>
+
+      <nav class="pager">
+<a href="15-shortcuts.html">Previous: Keyboard shortcuts</a>
+<a href="17-color-export.html">Next: Color, profiles, and export</a>
+</nav>
+    </main>
+  </div>
+  <script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<p class="kicker">Kapitel 17 · Ausgabe</p>
+<h1>Farbe, Profile und Export</h1>
+
+<p class="lead">Was SimplePhoto verlässt, soll dem entsprechen, was Sie am Bildschirm beurteilt haben. Arbeiten Sie in dieser Reihenfolge: Modus, Profil, Größe, Format; jeder Schritt ändert, was der nächste versprechen kann.</p>
+
+<h2>Farbmodus und Bittiefe</h2>
+
+<p><strong>Bild › Modus</strong> legt fest, wie Pixel beschrieben werden. RGB ist die richtige Vorgabe für Web und die meisten Bildschirme; Graustufen entfernt Farbe; CMYK und Lab gehören zu Druckabläufen. Ein Moduswechsel rechnet Pixel um – erledigen Sie ihn vor farbkritischen Korrekturen, nicht danach. Nehmen Sie 8 Bit/Kanal für Web-Bilder und 16 Bit/Kanal für Verläufe, Retusche und schwere Anpassungen.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Bild › Modus listet auch Bitmap, Indizierte Farbe, Duplex und Mehrkanal sowie die Zeilen 8/16/32 Bit. Die Statusleiste zeigt den aktiven Modus und die Tiefe.</p>
+</aside>
+
+<h2>Profil zuweisen oder konvertieren</h2>
+
+<p><strong>Bearbeiten › Profil zuweisen…</strong> benennt die Pixel nur um: Verwenden Sie es nur, wenn sie bereits in diesem Farbraum sind. <strong>Bearbeiten › In Profil konvertieren…</strong> ändert die Werte, damit das Bild gleich aussieht; nutzen Sie es für sRGB im Web oder das CMYK-Profil des Druckers. Behalten Sie ein sRGB-Master für den Bildschirm und konvertieren Sie Kopien für andere Ausgaben.</p>
+
+<aside class="callout ps-only">
+<h3>Nur bei Photoshop</h3>
+<p>Die Softproof-Anzeige zeigt, was ein Drucker tun sollte; sie ist kein Vertrag mit der Druckerei. SimplePhoto hat keine Cloud-Profil-Synchronisierung und keine Adobe-Schriftbibliothek.</p>
+</aside>
+
+<h2>Proof-Farben und Gamut-Warnung</h2>
+
+<p><strong>Ansicht › Proof-Farben</strong> (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd>) zeigt die Proof-Einstellung als Vorschau; <strong>Ansicht › Gamut-Warnung</strong> markiert Farben, die der Proof nicht wiedergeben kann. Schalten Sie beides aus, bevor Sie Farben beurteilen, und denken Sie daran: Die Warnung betrifft das Proof-Profil, nicht den Monitor.</p>
+
+<h2>Format, Größe und Qualität</h2>
+
+<ul>
+<li><strong>PSD/PSB</strong>: behält Ebenen; das bearbeitbare Master.</li>
+<li><strong>PNG</strong>: verlustfrei mit Transparenz; Screenshots und UI.</li>
+<li><strong>JPEG</strong>: klein und verlustbehaftet; keine Transparenz.</li>
+<li><strong>WebP</strong>: gutes Verhältnis von Größe und Qualität fürs Web, mit Alpha.</li>
+<li><strong>TIFF/PDF</strong>: Austausch und Druck.</li>
+<li><strong>SVG</strong>: Pfade und Text, keine Pixel.</li>
+</ul>
+
+<p>Vor dem Export legen Sie mit <strong>Bild › Bildgröße…</strong> Pixelmaße und Neuberechnung fest. Für Bildschirme exportieren Sie bei Bedarf mit der doppelten CSS-Größe; für Druck nehmen Sie die physische Größe und Auflösung, die die Druckerei verlangt. <strong>Datei › Exportieren › Exportieren unter…</strong> zeigt Format und Optionen; <strong>Schnellexport als PNG</strong> schreibt eine Kopie ohne Dialog.</p>
+
+<aside class="callout in-app">
+<h3>In SimplePhoto</h3>
+<p>Exporte nutzen wie das Speichern den Download des Browsers. Benennen Sie zuerst das Dokument, wählen Sie bei Bedarf den Ordner im Browser und prüfen Sie die Kopie in der Download-Leiste.</p>
+</aside>
+
+<h2>Eine kurze Export-Checkliste</h2>
+
+<ol>
+<li>Transformationen, Zuschnitte und Textänderungen übernehmen oder abbrechen.</li>
+<li>In das Ausgabeprofil konvertieren (sRGB fürs Web).</li>
+<li>Pixelgröße festlegen und nur einmal neu berechnen.</li>
+<li>Format und Qualität wählen; ein Master mit Ebenen behalten.</li>
+<li>Die exportierte Datei einmal öffnen und das Ergebnis prüfen.</li>
+</ol>
+
+<section class="reading">
+<h2>Weiterlesen</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/color-management.html" target="_blank" rel="noopener noreferrer">Adobe: Farbmanagement</a></li>
+<li><a href="https://helpx.adobe.com/photoshop/using/exporting-images.html" target="_blank" rel="noopener noreferrer">Adobe: Bilder exportieren</a></li>
+</ul>
+</section>

@@ -1,0 +1,58 @@
+<p class="kicker">第 16 章 · 帮助</p>
+<h1>故障排查与性能</h1>
+
+<p class="lead">画布变慢或命令没有按预期工作时，先检查画布后端、内存和浏览器。这一章是一份可以按顺序执行的检查清单。</p>
+
+<h2>选择合适的画布后端</h2>
+
+<p>SimplePhoto 优先使用 WebGPU；浏览器不支持时回退到 WebGL2，也可以使用 CPU 画布。在编辑器 URL 后加上 <code>?webgl</code> 或 <code>?cpu</code>，可以强制使用更兼容但更慢的路径来排查显卡驱动问题。修改 URL 后重新打开编辑器页面。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>扩展打开的是 <code>editor/index.html</code>。如果画布全黑或提示设备丢失，先试 <code>?webgl</code>；<code>?cpu</code> 是最后手段，画笔会变成很慢的预览。</p>
+</aside>
+
+<h2>让文档和历史记录保持轻量</h2>
+
+<p>每个打开的文档、每一步历史记录都会占用内存。不用的文档及时关闭；大幅修图前先裁剪；网页图片使用 8 位/通道即可。出现内存警告时应保存并释放一些内容，而不是继续加码。</p>
+
+<ul>
+<li>尝试高风险滤镜前先保存或导出。</li>
+<li>用 <strong>编辑 › 还原</strong> 或历史记录面板逐步后退，不要反复重开超大文件。</li>
+<li>新想法用新文档；多开标签比一团乱更省心。</li>
+</ul>
+
+<h2>保存、导出与下载</h2>
+
+<p>浏览器里的 <strong>保存</strong> 会把文档交给浏览器下载；<strong>导出为</strong> 按所选格式写出一份副本。如果没有文件出现，检查浏览器的下载栏、下载目录，以及是否被弹窗或下载拦截。文件名来自文档名，最终导出前先命名。</p>
+
+<aside class="callout in-app">
+<h3>在 SimplePhoto 中</h3>
+<p>保存与导出都走浏览器下载流程，不会静默写回某个文件夹。<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>S</kbd> 保存；导出为在 <strong>文件 › 导出</strong> 中。</p>
+</aside>
+
+<h2>语言、主题与布局</h2>
+
+<p>顶栏的语言选择器同时决定编辑器和教程面板的界面语言；外观只改变主题，不影响文档。窗口较窄时，主页导航会移到内容下方，教程面板改为占满整个页面；同一个主页按钮仍然可以关闭它。</p>
+
+<h2>还不对时怎么办</h2>
+
+<ul>
+<li>重新加载扩展页面；更新后残留的旧模块是最常见原因。</li>
+<li>打开浏览器控制台，保留第一条错误信息。</li>
+<li>在 <strong>帮助 › 系统信息</strong> 中确认版本与渲染器。</li>
+<li>报告问题时附上复现步骤、浏览器版本和控制台错误：<strong>帮助 › 报告问题</strong>。</li>
+</ul>
+
+<aside class="callout ps-only">
+<h3>和 Photoshop 不同的地方</h3>
+<p>SimplePhoto 没有 Adobe 云服务、Creative Cloud 库，也不会自动更新显卡驱动；排查到浏览器和本地文件系统为止。</p>
+</aside>
+
+<section class="reading">
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="https://helpx.adobe.com/photoshop/using/performance.html" target="_blank" rel="noopener noreferrer">Adobe：性能与内存</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API" target="_blank" rel="noopener noreferrer">MDN：WebGPU API</a></li>
+</ul>
+</section>
