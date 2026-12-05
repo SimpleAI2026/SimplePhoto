@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index ec74d98a3..b4895fd6b 100644
+index 0ef886621..a88e4634a 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -88,7 +88,7 @@ impl PhotocraftApp {
+@@ -89,7 +89,7 @@ impl PhotocraftApp {
          // So does selecting another layer or document by any route (#6483).
          type_tool::end_if_left(self);
          transform_tool::end_if_left(self);
@@ -12,11 +12,11 @@ index ec74d98a3..b4895fd6b 100644
          #[cfg(not(target_arch = "wasm32"))]
          crate::text::installed_fonts::tick(self, ctx);
 diff --git a/crates/ui-egui/src/prefs/prefs_ui.rs b/crates/ui-egui/src/prefs/prefs_ui.rs
-index e88daaeb4..ff5c086e0 100644
+index 479b41d64..74b8a1cc6 100644
 --- a/crates/ui-egui/src/prefs/prefs_ui.rs
 +++ b/crates/ui-egui/src/prefs/prefs_ui.rs
-@@ -69,7 +69,7 @@ pub use dialogs::{apply_window, invoke, open_preferences, window_open};
- pub(crate) use dialogs::{feed, take as take_window};
+@@ -71,7 +71,7 @@ pub use dialogs::{apply_window, invoke, open_preferences, window_open};
+ pub(crate) use dialogs::{feed, overlay_preview, overlay_preview_key, take as take_window};
  pub(crate) use presets::{PRESETS_FAMILY, take as take_presets};
  pub(crate) use save::save_preferences;
 -pub use save::{autosave_now, tick};

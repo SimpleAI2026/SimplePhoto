@@ -1,5 +1,5 @@
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index 44d1b91b7..55751c036 100644
+index 2379204fc..c10c69565 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
 @@ -337,13 +337,34 @@ fn browser_languages() -> Vec<String> {
@@ -95,10 +95,10 @@ index 44d1b91b7..55751c036 100644
      }
  
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 90cac66d2..22f0eb2e5 100644
+index 936d56f59..e2015e9e9 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -26,15 +26,20 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -27,15 +27,20 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
      let links = links(app);
      let footer = footer_links();
@@ -121,7 +121,7 @@ index 90cac66d2..22f0eb2e5 100644
              .show(ui)
              .actions
      };
-@@ -46,6 +51,10 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -47,6 +52,10 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
              reveal(app, path);
              continue;
          }
@@ -133,7 +133,7 @@ index 90cac66d2..22f0eb2e5 100644
              continue;
          }
 diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
-index 58939b796..a6caa67e3 100644
+index 58939b796..d6582ea03 100644
 --- a/crates/ui-egui/src/canvas/start_screen/tests.rs
 +++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
 @@ -6,7 +6,7 @@ use egui_kittest::kittest::Queryable;
@@ -159,7 +159,7 @@ index 58939b796..a6caa67e3 100644
          assert!(link.right() <= title.left(), "{label} {link:?} must be left of the title {title:?}");
      }
      assert!(rect(&h, "Home").bottom() <= rect(&h, "Learn").top(), "Learn follows Home");
-@@ -67,3 +67,14 @@ fn recent_cards_keep_one_size_in_a_wider_window() {
+@@ -67,3 +67,19 @@ fn recent_cards_keep_one_size_in_a_wider_window() {
      assert!((narrow - wide).abs() < 1.0, "a card is {narrow} points wide at 1100 and {wide} at 1600");
      assert!(wide < 300.0, "a card is a card, not a share of the row: {wide}");
  }
@@ -171,14 +171,50 @@ index 58939b796..a6caa67e3 100644
 +    assert!(h.query_all_by_label(OPEN_CARD).next().is_some(), "the first card is the upload/open affordance");
 +    assert!(h.query_all_by_label("Get started").next().is_some(), "the sample section is titled");
 +    for sample in crate::home_samples::SAMPLES {
-+        assert!(h.query_all_by_label(sample.name).next().is_some(), "sample card {} ({}) is shown", sample.id, sample.name);
++        assert!(
++            h.query_all_by_label_contains(sample.name).next().is_some(),
++            "sample card {} ({}) is shown",
++            sample.id,
++            sample.name
++        );
 +    }
 +}
+diff --git a/crates/ui-egui/src/home_auto_show_pref_tests.rs b/crates/ui-egui/src/home_auto_show_pref_tests.rs
+index 9c84ac671..4ae7e298e 100644
+--- a/crates/ui-egui/src/home_auto_show_pref_tests.rs
++++ b/crates/ui-egui/src/home_auto_show_pref_tests.rs
+@@ -30,7 +30,7 @@ fn pref(h: &mut H, value: bool) {
+ 
+ fn assert_home(h: &mut H, visible: bool) {
+     assert_eq!(h.state_mut().home_screen_up(), visible);
+-    assert_eq!(h.query_all_by_label_contains("Drop an image or PSD anywhere").next().is_some(), visible, "actual Home content matches the state");
++    assert_eq!(h.query_all_by_label_contains("Select an image or PSD file").next().is_some(), visible, "actual Home content matches the state");
+ }
+ 
+ fn click_home(h: &mut H) {
+diff --git a/crates/ui-egui/src/home_chrome_tests.rs b/crates/ui-egui/src/home_chrome_tests.rs
+index 1464f4917..2b098131f 100644
+--- a/crates/ui-egui/src/home_chrome_tests.rs
++++ b/crates/ui-egui/src/home_chrome_tests.rs
+@@ -34,9 +34,11 @@ fn chrome_shown(h: &Harness<'static, Box<PhotocraftApp>>, when: &str) -> bool {
+     toolbar
+ }
+ 
+-/// Whether the Home page is up: its drop hint and its Pinned Folders heading.
++/// Whether the Home page is up: its open/upload card, its sample section and its Pinned Folders heading.
+ fn home_content(h: &Harness<'static, Box<PhotocraftApp>>) -> bool {
+-    h.query_all_by_label_contains("Drop an image or PSD anywhere").next().is_some() || h.query_all_by_label("Pinned Folders").next().is_some()
++    h.query_all_by_label_contains("Select an image or PSD file").next().is_some()
++        || h.query_all_by_label("Get started").next().is_some()
++        || h.query_all_by_label("Pinned Folders").next().is_some()
+ }
+ 
+ /// The options bar and the status bar: a widget of each ("Auto-Select:" of the Move tool's options,
 diff --git a/crates/ui-egui/src/home_recent_ui.rs b/crates/ui-egui/src/home_recent_ui.rs
-index 73bf19664..fa8585a94 100644
+index b927b3adb..1255c4849 100644
 --- a/crates/ui-egui/src/home_recent_ui.rs
 +++ b/crates/ui-egui/src/home_recent_ui.rs
-@@ -160,7 +160,9 @@ impl RecentThumbs<'_> {
+@@ -167,7 +167,9 @@ impl RecentThumbs<'_> {
  
  impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
      fn revision(&self, key: &ThumbKey, _request: &ThumbRequest) -> Revision {
@@ -189,7 +225,7 @@ index 73bf19664..fa8585a94 100644
          let ThumbKey::Recent(path) = key else { return Revision::new(0) };
          let path = path.to_string_lossy();
          let mut cache = lock(self.cache);
-@@ -174,6 +176,9 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
+@@ -182,6 +184,9 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
      }
  
      fn render(&self, key: &ThumbKey, request: &ThumbRequest) -> ThumbRender {
@@ -201,10 +237,10 @@ index 73bf19664..fa8585a94 100644
          if let Some(st) = self.open_doc(&path) {
 diff --git a/crates/ui-egui/src/home_samples.rs b/crates/ui-egui/src/home_samples.rs
 new file mode 100644
-index 000000000..fde86ccb6
+index 000000000..bd7f58fbd
 --- /dev/null
 +++ b/crates/ui-egui/src/home_samples.rs
-@@ -0,0 +1,461 @@
+@@ -0,0 +1,400 @@
 +//! Bundled Home-screen sample documents: the start screen's first card opens a file, the rest
 +//! fetch a same-origin sample PSD and open it through the web shell's inbox.
 +//!
@@ -546,67 +582,6 @@ index 000000000..fde86ccb6
 +        self.px[i + 3] = 255;
 +    }
 +
-+    fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: [u8; 3]) {
-+        let x0 = (x * self.w as f32).round() as i32;
-+        let y0 = (y * self.h as f32).round() as i32;
-+        let x1 = ((x + w) * self.w as f32).round() as i32;
-+        let y1 = ((y + h) * self.h as f32).round() as i32;
-+        for yy in y0..y1 {
-+            for xx in x0..x1 {
-+                self.put(xx, yy, color);
-+            }
-+        }
-+    }
-+
-+    fn circle(&mut self, cx: f32, cy: f32, r: f32, color: [u8; 3]) {
-+        let cx = cx * self.w as f32;
-+        let cy = cy * self.h as f32;
-+        let rx = r * self.w as f32;
-+        let ry = r * self.h as f32;
-+        let x0 = (cx - rx).floor() as i32;
-+        let y0 = (cy - ry).floor() as i32;
-+        let x1 = (cx + rx).ceil() as i32;
-+        let y1 = (cy + ry).ceil() as i32;
-+        let rx2 = rx * rx;
-+        let ry2 = ry * ry;
-+        for yy in y0..=y1 {
-+            for xx in x0..=x1 {
-+                let dx = xx as f32 + 0.5 - cx;
-+                let dy = yy as f32 + 0.5 - cy;
-+                if dx * dx / rx2 + dy * dy / ry2 <= 1.0 {
-+                    self.put(xx, yy, color);
-+                }
-+            }
-+        }
-+    }
-+
-+    fn tri(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x3: f32, y3: f32, color: [u8; 3]) {
-+        let p = |x: f32, y: f32| (x * self.w as f32, y * self.h as f32);
-+        let (x1, y1) = p(x1, y1);
-+        let (x2, y2) = p(x2, y2);
-+        let (x3, y3) = p(x3, y3);
-+        let min_x = x1.min(x2).min(x3).floor() as i32;
-+        let max_x = x1.max(x2).max(x3).ceil() as i32;
-+        let min_y = y1.min(y2).min(y3).floor() as i32;
-+        let max_y = y1.max(y2).max(y3).ceil() as i32;
-+        let area = (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)).abs();
-+        if area <= f32::EPSILON {
-+            return;
-+        }
-+        for yy in min_y..=max_y {
-+            for xx in min_x..=max_x {
-+                let px = xx as f32 + 0.5;
-+                let py = yy as f32 + 0.5;
-+                let w1 = (px * (y2 - y3) + x2 * (y3 - py) + x3 * (py - y2)) / (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
-+                let w2 = (px * (y3 - y1) + x3 * (y1 - py) + x1 * (py - y3)) / (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
-+                let w3 = 1.0 - w1 - w2;
-+                if w1 >= 0.0 && w2 >= 0.0 && w3 >= 0.0 {
-+                    self.put(xx, yy, color);
-+                }
-+            }
-+        }
-+    }
-+
 +    fn image(self) -> ColorImage {
 +        ColorImage::from_rgba_unmultiplied([self.w as usize, self.h as usize], &self.px)
 +    }
@@ -666,12 +641,25 @@ index 000000000..fde86ccb6
 +        assert_eq!(img.pixels[0], Color32::from_rgb(20, 80, 160));
 +    }
 +}
+diff --git a/crates/ui-egui/src/home_screen_escape_no_document_tests.rs b/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
+index 7c96247f2..a23c8983e 100644
+--- a/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
++++ b/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
+@@ -47,7 +47,7 @@ fn assert_empty_workspace(h: &mut H) {
+     // Check the rendered panel itself: a hidden dock would not expose its disabled controls.
+     let layers = h.query_by_role_and_label(egui::accesskit::Role::TabPanel, "Layers").expect("the Layers panel returns");
+     assert!(layers.get_by_role_and_label(egui::accesskit::Role::Button, "Create a new layer").accesskit_node().is_disabled());
+-    assert!(h.query_all_by_label_contains("Drop an image or PSD anywhere").next().is_none(), "the Home content is gone");
++    assert!(h.query_all_by_label_contains("Select an image or PSD file").next().is_none(), "the Home content is gone");
+ }
+ 
+ #[test]
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 7e6cc44d0..00c046a25 100644
+index 34eef5975..0d4ebf4dd 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -39,6 +39,7 @@ pub mod gpu_memo;
- pub mod gpu_status;
+@@ -44,6 +44,7 @@ mod gpu_tests {
+ }
  mod history_keys;
  pub mod home_recent_ui;
 +pub mod home_samples;

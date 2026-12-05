@@ -1,5 +1,5 @@
 diff --git a/crates/io/src/psd_import.rs b/crates/io/src/psd_import.rs
-index aaf59c068..22bfcf6f6 100644
+index 7547f305d..2315e3c71 100644
 --- a/crates/io/src/psd_import.rs
 +++ b/crates/io/src/psd_import.rs
 @@ -195,6 +195,65 @@ struct Placement {
@@ -136,7 +136,7 @@ index aaf59c068..22bfcf6f6 100644
      /// Restores the selected user mask from its channel and metadata, recording an
      /// integrity failure if the mask channel cannot be decoded.
      fn record_mask(&mut self, rec: &LayerRecord, name: &str) -> Option<LayerMask> {
-@@ -1395,7 +1508,8 @@ fn decode_merged(
+@@ -1398,7 +1511,8 @@ fn decode_merged(
      cx: &mut Ctx<'_>,
  ) -> Option<Option<craft_psd::Result<Vec<u8>>>> {
      if merged_needed(file) {

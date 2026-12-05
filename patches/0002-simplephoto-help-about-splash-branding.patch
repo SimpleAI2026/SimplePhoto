@@ -32,10 +32,10 @@ index a608d4b66..92fa76123 100644
      <p id="photocraft_stopped_detail"></p>
    </div>
 diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
-index 718454fba..3682fcffa 100644
+index e001fbf38..e927fb981 100644
 --- a/crates/engine-core/src/shell_commands.rs
 +++ b/crates/engine-core/src/shell_commands.rs
-@@ -80,14 +80,12 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+@@ -82,14 +82,12 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
      ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
      ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
      ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),
@@ -54,10 +54,10 @@ index 718454fba..3682fcffa 100644
  
  /// The tools, in toolbar order: shortcut id (`tools.select.<tool>`), Photoshop's name for it
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 1fff3a34f..90cac66d2 100644
+index 3fbf4973f..936d56f59 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -24,7 +24,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -25,7 +25,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let thumbs = crate::home_recent_ui::thumbnails(&ctx);
      // The source reads the app, so the page binds copies of the view and the sort and they are written back after.
      let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
@@ -66,7 +66,7 @@ index 1fff3a34f..90cac66d2 100644
      let footer = footer_links();
      let actions = {
          let source = crate::home_recent_ui::source(app, &ctx);
-@@ -69,19 +69,17 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+@@ -78,19 +78,17 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
  
  /// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
  /// Learn.
@@ -121,7 +121,7 @@ index eeeb9ef77..58939b796 100644
      }
      assert!(title.bottom() <= hint.top(), "the title is above the page");
 diff --git a/crates/ui-egui/src/dialogs/credits.rs b/crates/ui-egui/src/dialogs/credits.rs
-index d3518b9f3..e86655669 100644
+index d3518b9f3..8a6b99cf1 100644
 --- a/crates/ui-egui/src/dialogs/credits.rs
 +++ b/crates/ui-egui/src/dialogs/credits.rs
 @@ -85,17 +85,15 @@ pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
@@ -162,9 +162,12 @@ index d3518b9f3..e86655669 100644
      }
  
      #[test]
-@@ -157,7 +155,7 @@ mod nightly_about_tests {
+@@ -155,9 +153,9 @@ mod nightly_about_tests {
+         let expected = AboutInfo::new("PhotoCraft Nightly", "", nightly_about_version(version, Some(commit)));
+         assert_eq!(info.app_name, expected.app_name);
          assert_eq!(info.version, expected.version);
-         assert_eq!(info.links.len(), 4);
+-        assert_eq!(info.links.len(), 4);
++        assert_eq!(info.links.len(), 3);
          assert_eq!(info.links.last().unwrap().url, crate::links::ISSUES);
 -        assert_eq!(info.community.unwrap().url, crate::links::DISCORD);
 +        assert!(info.community.is_none());
