@@ -92,7 +92,7 @@ cd SimplePhoto
 
 - Agent/贡献者规则、构建目标与 patch-only 工作流：[`AGENTS.md`](AGENTS.md)。
 - 实现计划从 [`plan/README.md`](plan/README.md) 开始；i18n/品牌里程碑见 [`plan/08-i18n-branding-logo.md`](plan/08-i18n-branding-logo.md)。
-- PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`）。
+- PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`）。
 - 对上游的永久改动只进 `patches/*.patch`。用 `./scripts/apply-patches.sh` 从钉住基线应用；不要把脏 submodule 当真相源。策略见 [`plan/patches.md`](plan/patches.md)。
 - 平台 / 桥接说明：`extension/PLATFORM.md`。
 - `extension/editor/` 下构建产物被 **gitignore**，由 `build-web-assets.sh` 重新生成。

@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index ec74d98a3..a63a00945 100644
+index 96bf7d9b3..0ef886621 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -229,7 +229,13 @@ impl PhotocraftApp {
+@@ -231,7 +231,13 @@ impl PhotocraftApp {
          AppShell::new(WindowKey::main())
              .window_title(window_title)
              .screen_mode(Bind::bound(&mut mode))
@@ -196,7 +196,7 @@ index 020b4ec57..786ef0675 100644
  /// no document open. With Preferences › Interface › Show File Name In Title off, the file name drops out and the app
  /// name (and the dot) remains, since the tabs already name the file (#5037).
 diff --git a/crates/ui-egui/src/panels/title_bar/tests.rs b/crates/ui-egui/src/panels/title_bar/tests.rs
-index de19f4335..6833f11eb 100644
+index 1b7006f68..5e89ffe3c 100644
 --- a/crates/ui-egui/src/panels/title_bar/tests.rs
 +++ b/crates/ui-egui/src/panels/title_bar/tests.rs
 @@ -2,7 +2,10 @@ use craft::host::target::{Backend, Os, Runtime, WindowKind};
@@ -275,7 +275,7 @@ index de19f4335..6833f11eb 100644
  /// Where `text` was painted in the last frame, and whether it was cut.
  fn painted(h: &Harness<'static, Box<PhotocraftApp>>, text: &str) -> Option<(egui::Rect, bool)> {
      fn find(shape: &egui::Shape, text: &str) -> Option<(egui::Rect, bool)> {
-@@ -115,7 +157,6 @@ fn painted(h: &Harness<'static, Box<PhotocraftApp>>, text: &str) -> Option<(egui
+@@ -116,7 +158,6 @@ fn painted(h: &Harness<'static, Box<PhotocraftApp>>, text: &str) -> Option<(egui
  /// rest of the row to the document title: Help is a menu-bar title, and the title is drawn whole, right of it.
  #[test]
  fn the_document_title_is_drawn_after_the_last_menu_at_125_percent() {

@@ -2,7 +2,7 @@
 
 > **硬规则：** 永远不要把「脏的 `thirdparty/photocraft` 工作区」当作长期真相源。根仓库只提交 `patches/*.patch` 与钉死的 submodule **gitlink SHA**。需要改 PhotoCraft 时：改 → 生成 patch → reset submodule → 用脚本 apply。
 
-**Pinned baseline SHA:** `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`
+**Pinned baseline SHA:** `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`
 
 对应计划步骤：`01`（钉 SHA）、`05`（何时需要改）、`02`（apply 后重建）。
 
@@ -48,7 +48,7 @@ cd /Volumes/my/github/SimplePhoto
 ./scripts/bootstrap-submodule.sh
 git -C thirdparty/photocraft status -sb
 git -C thirdparty/photocraft rev-parse HEAD
-# 必须是 e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c 且干净
+# 必须是 38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84 且干净
 ```
 
 - [ ] **Step 2: 在 submodule 内做最小改动**
@@ -81,7 +81,7 @@ Expected: patch 非空；只包含本次修改（含新增文件）；路径相�
 
 ```bash
 cd /Volumes/my/github/SimplePhoto
-git -C thirdparty/photocraft reset --hard e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c
+git -C thirdparty/photocraft reset --hard 38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84
 git -C thirdparty/photocraft clean -fdq   # 删除 patch 新增的未跟踪文件（target/、dist/ 已忽略，不会删）
 ./scripts/apply-patches.sh
 git -C thirdparty/photocraft status -sb
@@ -110,7 +110,7 @@ git submodule status
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PC="$ROOT/thirdparty/photocraft"
-PIN="e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c"
+PIN="38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84"
 cd "$PC"
 HEAD=$(git rev-parse HEAD)
 if [[ "$HEAD" != "$PIN" ]]; then

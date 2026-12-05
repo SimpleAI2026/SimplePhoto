@@ -32,7 +32,7 @@ index 92fa76123..c6c152c71 100644
        padding: 0 16px; text-align: center; color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
      #photocraft_loading p { margin: 0 0 8px; max-width: 420px; line-height: 1.5; }
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index 55751c036..52b3f4f2e 100644
+index c10c69565..3c9da962c 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
 @@ -1,7 +1,7 @@
@@ -228,10 +228,10 @@ index 55751c036..52b3f4f2e 100644
          // A download may be cancelled and never reports back: it doesn't save the document.
          write_unconfirmed: true,
 diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
-index 3682fcffa..fab448602 100644
+index e927fb981..1f5fa419d 100644
 --- a/crates/engine-core/src/shell_commands.rs
 +++ b/crates/engine-core/src/shell_commands.rs
-@@ -79,6 +79,10 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+@@ -81,6 +81,10 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
      // Photoshop's Ctrl+Tab and Ctrl+Shift+Tab, on macOS too (⌘Tab belongs to the system, #2340).
      ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
      ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
@@ -243,10 +243,10 @@ index 3682fcffa..fab448602 100644
      ("help.website", "SimplePhoto Website", &["Help"], None),
      ("help.github", "SimplePhoto on GitHub", &["Help"], None),
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index a63a00945..edd412a2e 100644
+index a88e4634a..df36ede71 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -282,5 +282,7 @@ impl PhotocraftApp {
+@@ -286,6 +286,8 @@ impl PhotocraftApp {
          view_cmds::persist(self, &ctx);
          self.automation_input = false;
          native_menu::sync(self, &ctx);
@@ -254,11 +254,12 @@ index a63a00945..edd412a2e 100644
 +        crate::links::sync_tutorials_panel(self, &ctx);
      }
  }
+ 
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 22f0eb2e5..95591f10b 100644
+index e2015e9e9..4d7cec0f7 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -22,9 +22,11 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -23,9 +23,11 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
      let recent = if show_recent { crate::home_recent_ui::recent_files(app, HOME_RECENT) } else { Vec::new() };
      let thumbs = crate::home_recent_ui::thumbnails(&ctx);
@@ -271,7 +272,7 @@ index 22f0eb2e5..95591f10b 100644
      let footer = footer_links();
      let templates = crate::home_samples::templates();
      // With no recents the sample grid includes the open card, so the large empty-page drop card stays hidden.
-@@ -76,12 +78,14 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+@@ -85,12 +87,14 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
      let _ = (app, path);
  }
  
@@ -292,10 +293,10 @@ index 22f0eb2e5..95591f10b 100644
  }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 00c046a25..96a9aedd8 100644
+index 0d4ebf4dd..d687730f5 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -241,10 +241,10 @@ pub(crate) use services::saved_revision_after_write;
+@@ -251,10 +251,10 @@ pub(crate) use services::saved_revision_after_write;
  pub use services::{
      AdoptAutosaveFn, AppendTextFn, AutomationAuthorizeFn, AutomationCommandFn, AutomationLocateFn, AutomationOpenPcraftFn, AutomationReadFn,
      AutomationServices, AutomationWriteFn, AutosaveFn, AutosaveResultsFn, CapsLockFn, ClipboardGetFn, ClipboardGetSvgFn, ClipboardSetFn, ClipboardUnreadableFn,
@@ -555,10 +556,10 @@ index 2698ac6b7..debdf2c50 100644
 +    }
  }
 diff --git a/crates/ui-egui/src/menus/invoke.rs b/crates/ui-egui/src/menus/invoke.rs
-index 700af635c..319a69d01 100644
+index f8d93e76c..40d67f5cb 100644
 --- a/crates/ui-egui/src/menus/invoke.rs
 +++ b/crates/ui-egui/src/menus/invoke.rs
-@@ -816,8 +816,9 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
+@@ -935,8 +935,9 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
      }
  }
  
@@ -570,7 +571,7 @@ index 700af635c..319a69d01 100644
      let code = match LanguageChoice::from_command(&CommandRef::with_params(LANGUAGE_COMMAND, params.clone())) {
          Some(LanguageChoice::Automatic) => "auto".to_string(),
          // Serbian was `sr` before the catalogs moved to craft-i18n; old scripts still switch.
-@@ -828,7 +829,11 @@ fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, St
+@@ -947,7 +948,11 @@ fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, St
      if code != "auto" && !crate::i18n::Lang::all().any(|lang| lang.code() == code) {
          return Err(format!("unknown UI language `{code}`"));
      }
@@ -583,7 +584,7 @@ index 700af635c..319a69d01 100644
  }
  
  fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
-@@ -844,11 +849,16 @@ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
+@@ -963,11 +968,16 @@ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
              Some(crate::prefs_ui::step_brightness(app, ctx, id == "view.lightenInterface").map(|()| json!({"theme": app.ui.theme.id().as_str()})))
          }
          THEME_COMMAND => Some(theme_command(app, ctx, params)),
@@ -602,18 +603,31 @@ index 700af635c..319a69d01 100644
              let count = app.session.documents().len();
              let active = app.session.active_index().ok_or("no document open")?;
 diff --git a/crates/ui-egui/src/menus/state.rs b/crates/ui-egui/src/menus/state.rs
-index 05acaf575..68032f690 100644
+index 9895578af..8553e8a49 100644
 --- a/crates/ui-egui/src/menus/state.rs
 +++ b/crates/ui-egui/src/menus/state.rs
-@@ -69,7 +69,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
+@@ -123,7 +123,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
          | "window.panel.closeOthers"
          | "window.panel.minimize"
          | "window.panel.iconic" => !app.workspaces.set.locked,
 -        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" => true,
-+        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" | "window.home" | "window.learn" => true,
++        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" | "window.learn" => true,
          i if i.starts_with("file.openRecent.") => true,
          i if i.starts_with(DOCUMENT_ITEM) => true,
          i if crate::links::url_for(i).is_some() => true,
+@@ -138,9 +138,9 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
+         "window.togglePanels" => true,
+         // With one document open the key stays quiet, as in Photoshop, rather than reporting why.
+         "window.nextDocument" | "window.previousDocument" => app.session.active().is_some(),
+-        // Home over the open documents, or back to them (the Home rail's Home row fires it, #16802). With no document
+-        // open there is nothing behind Home.
+-        "window.home" => !app.session.documents().is_empty(),
++        // Home over the open documents, or back to them (the Home rail's Home row fires it, #16802). The rail's Home
++        // row also closes an open tutorials panel while no document is behind it.
++        "window.home" => true,
+         i if panel_alias(i).is_some() || workspace_id(i).is_some() => true,
+         i if proof_preset(i).is_some() => app.session.active().is_some(),
+         // "Custom…" is the full Proof Setup dialog.
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
 index 786ef0675..3e8b96df4 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
@@ -638,7 +652,7 @@ index 786ef0675..3e8b96df4 100644
      // The bar never closes the window: File › Exit asks about unsaved work first.
      if out.close_requested {
 diff --git a/crates/ui-egui/src/services.rs b/crates/ui-egui/src/services.rs
-index 90fbd74f2..cef58ab18 100644
+index 9e621dd6f..809463708 100644
 --- a/crates/ui-egui/src/services.rs
 +++ b/crates/ui-egui/src/services.rs
 @@ -371,6 +371,24 @@ pub type AgentAutomationFn = Box<dyn Fn(&craft::automation::agents::AgentSetting
@@ -666,7 +680,7 @@ index 90fbd74f2..cef58ab18 100644
  /// Put an RGBA8 image (width, height, pixels) on the OS clipboard.
  pub type ClipboardSetFn = Box<dyn FnMut(u32, u32, &[u8]) -> Result<(), String>>;
  
-@@ -583,6 +601,14 @@ pub struct Services {
+@@ -585,6 +603,14 @@ pub struct Services {
      pub agent_automation: Option<AgentAutomationFn>,
      /// Open a URL in the system browser (native). Falls back to `ctx.open_url` (web) when unset.
      pub open_url: Option<OpenUrlFn>,

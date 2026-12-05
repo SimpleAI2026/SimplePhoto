@@ -24,7 +24,7 @@ repository. Read this file before changing code or building.
 5. SimplePhoto-only files stay at the root: `extension/`, `tutorials/`, `branding/`, `scripts/`,
    `build.sh`, `docs/`, `plan/`, `patches/`.
 
-**Pinned PhotoCraft commit:** `e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c`
+**Pinned PhotoCraft commit:** `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`
 **Patch order:** `patches/*.patch`, applied in filename order.
 
 ## Build
@@ -76,7 +76,7 @@ git add -A
 git diff --cached > ../../patches/0007-short-description.patch
 
 cd ../..
-git -C thirdparty/photocraft reset --hard e0b1d8ff5fe959d9befca1c493a4d5f6daf42a8c
+git -C thirdparty/photocraft reset --hard 38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84
 git -C thirdparty/photocraft clean -fdq
 ./scripts/apply-patches.sh             # verify the whole series, now including 0007
 git -C thirdparty/photocraft status -sb
