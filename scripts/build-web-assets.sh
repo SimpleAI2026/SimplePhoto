@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build photocraft-web and sync static assets into extension/editor/
+# Build photocraft-web, sync static assets into extension/editor/ for the extension, and assemble
+# the standalone web tree under dist/web/.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PC="$ROOT/thirdparty/photocraft"
@@ -66,6 +67,7 @@ mkdir -p "$DEST"
 # 复制静态站（含 index.html、*.js、*_bg.wasm 及 trunk 其它资源）
 cp -R "$DIST"/. "$DEST"/
 # 保留目录可被 git 跟踪的占位在清理后消失；构建后不需要 .gitkeep
+rm -f "$DEST/.trunk-lock"
 
 # MV3 extension_pages CSP allows script-src 'self' 'wasm-unsafe-eval' — not 'unsafe-inline'.
 # Trunk emits an inline <script type="module"> boot; extract it to external file(s).
@@ -125,3 +127,4 @@ PY
 } | tee "$DEST/BUILD_INFO.txt"
 
 echo "synced -> $DEST"
+"$ROOT/scripts/assemble-web-dist.sh"

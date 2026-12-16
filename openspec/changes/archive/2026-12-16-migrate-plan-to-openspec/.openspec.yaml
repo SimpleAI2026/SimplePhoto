@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-12-16
+goal: 把 plan/ 全部迁移为 OpenSpec，并让 AGENTS.md 走 OpenSpec 工作流

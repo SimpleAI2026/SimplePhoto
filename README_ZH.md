@@ -47,7 +47,7 @@ cd SimplePhoto
 `./build.sh` 封装了下面这些脚本；需要排查某一步时可直接运行：
 
 ```bash
-./build.sh web                     # 只构建 Web/WASM 编辑器 → extension/editor/
+./build.sh web                     # 独立 Web 构建 → dist/web/
 ./build.sh extension --skip-build  # 用现有 Web 构建重新打包 zip
 ```
 
@@ -60,11 +60,12 @@ cd SimplePhoto
 
 ### 打包
 
-产物写到 gitignore 的 `dist/`，文件名为 `dist/simplephoto-extension-<version>.zip`。
+Web 构建产物在 `dist/web/`（editor、tutorials、samples），扩展包为 `dist/simplephoto-extension-<version>.zip`；整个 `dist/` 都被 gitignore。
 
 ```bash
 ./scripts/package-extension.sh            # 完整打包：重建 WASM，再打包 extension/
 ./scripts/package-extension.sh --skip-build   # 仅打包，适用于 extension/editor/ 已经构建好的情况
+# Web 独立构建（editor + tutorials + samples）在 dist/web/；每次 build-web-assets.sh 都会同步生成
 ```
 
 更换 photocraft 钉住版本、patches 或顶栏图标后需要完整打包。仅改教程、manifest 或工具栏图标时，使用 `--skip-build` 即可。
@@ -91,11 +92,11 @@ cd SimplePhoto
 ## 开发说明
 
 - Agent/贡献者规则、构建目标与 patch-only 工作流：[`AGENTS.md`](AGENTS.md)。
-- 实现计划从 [`plan/README.md`](plan/README.md) 开始；i18n/品牌里程碑见 [`plan/08-i18n-branding-logo.md`](plan/08-i18n-branding-logo.md)。
+- 计划与现状规格见 [`openspec/`](openspec/)；现状基线在 [`openspec/specs/`](openspec/specs/)，历史 v0 / i18n 计划归档在 [`openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/`](openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/README.md)。
 - PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`）。
-- 对上游的永久改动只进 `patches/*.patch`。用 `./scripts/apply-patches.sh` 从钉住基线应用；不要把脏 submodule 当真相源。策略见 [`plan/patches.md`](plan/patches.md)。
+- 对上游的永久改动只进 `patches/*.patch`。用 `./scripts/apply-patches.sh` 从钉住基线应用；不要把脏 submodule 当真相源。策略见 [`AGENTS.md`](AGENTS.md#editing-photocraft-patch-only-workflow)，历史说明见归档的 [`patches.md`](openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/patches.md)。
 - 平台 / 桥接说明：`extension/PLATFORM.md`。
-- `extension/editor/` 下构建产物被 **gitignore**，由 `build-web-assets.sh` 重新生成。
+- `extension/editor/` 与独立 Web 构建 `dist/web/` 都被 **gitignore**，由 `build-web-assets.sh` 重新生成。
 - 内置教程（主页「学习」）：[`extension/tutorials/`](extension/tutorials/index.html)。章节源文件：`tutorials/src/<lang>/`。构建脚本：[`scripts/build-tutorials.py`](scripts/build-tutorials.py)。说明见 [`tutorials/README.md`](tutorials/README.md)。预览图：[`docs/tutorials-preview-zh.png`](docs/tutorials-preview-zh.png)。
 
 ## 致谢
@@ -113,6 +114,6 @@ cd SimplePhoto
 
 - 英文：[`README.md`](README.md)
 - 简体中文（本文件）：[`README_ZH.md`](README_ZH.md)
-- 计划：[`plan/`](plan/)
+- 计划：[`openspec/`](openspec/)
 - 上游：[storytold/photocraft](https://github.com/storytold/photocraft)
 - Issues：[github.com/SimpleAI2026/SimplePhoto/issues](https://github.com/SimpleAI2026/SimplePhoto/issues)

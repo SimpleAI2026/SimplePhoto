@@ -22,16 +22,25 @@ repository. Read this file before changing code or building.
    `tutorials/src/` through `scripts/build-tutorials.py`; `extension/editor/` and `dist/` are build
    output and gitignored. Do not hand-edit those.
 5. SimplePhoto-only files stay at the root: `extension/`, `tutorials/`, `branding/`, `scripts/`,
-   `build.sh`, `docs/`, `plan/`, `patches/`.
+   `build.sh`, `docs/`, `openspec/`, `patches/`.
 
 **Pinned PhotoCraft commit:** `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`
 **Patch order:** `patches/*.patch`, applied in filename order.
+
+## 计划与变更（OpenSpec）
+
+新功能、重构或行为变化一律走 OpenSpec（`proposal → specs → design → tasks`），不新建 `plan/` 目录。`openspec/specs/<capability>/spec.md` 是现状基线，先查再动手。
+
+1. `openspec --version`；未安装用 `curl -fsSL https://openspec.dev/cli/install.sh | sh`。未初始化则 `openspec init`（已初始化过其他工具用 `openspec update`）。
+2. `openspec new change <change-id> --description "…"`，`<change-id>` 用动词开头的 kebab-case。
+3. 按 `openspec instructions --change <id> <artifact>` 依次产出 `proposal.md`、`specs/**`、`design.md`、`tasks.md`；纯重构 / 工具 / 文档类在 `.openspec.yaml` 设 `skip_specs: true`，不编造需求。
+4. `openspec validate <change-id> --strict` 通过后按 `tasks.md` 实施，完成后 `openspec archive <change-id>`，delta 合入 `specs/`。
 
 ## Build
 
 ```bash
 ./build.sh                  # patches + web/WASM editor + Chrome extension zip
-./build.sh web              # patches + web/WASM editor into extension/editor
+./build.sh web              # patches + web/WASM editor into dist/web/ (and extension/editor)
 ./build.sh extension        # patches + web/WASM editor + extension zip (implies web)
 ./build.sh --skip-apply web        # keep the current submodule worktree
 ./build.sh --skip-build extension  # reuse the existing web build
@@ -44,9 +53,10 @@ repository. Read this file before changing code or building.
 | First submodule checkout | `scripts/bootstrap-submodule.sh` |
 | Reset the pin and apply `patches/*.patch` | `scripts/apply-patches.sh` |
 | Copy `branding/simplephoto-app-128.png` into the patched tree | `scripts/apply-branding-assets.sh` |
-| `trunk build --release` → `extension/editor/` | `scripts/build-web-assets.sh` |
+| `trunk build --release` → `extension/editor/` + `dist/web/` | `scripts/build-web-assets.sh` |
 | Size gate | `scripts/check-extension-size.sh` |
 | Zip `dist/simplephoto-extension-<version>.zip` | `scripts/package-extension.sh` |
+| Assemble editor + tutorials + samples under `dist/web/` | `scripts/assemble-web-dist.sh` |
 | Generate tutorial pages | `scripts/build-tutorials.py` |
 
 ```bash
@@ -54,7 +64,7 @@ repository. Read this file before changing code or building.
 chrome://extensions → Developer mode → Load unpacked → extension/
 ```
 
-`extension/editor/` is produced by the build; `dist/` holds the packaged zip. Both are gitignored.
+`dist/web/` is the standalone web build (editor, tutorials, samples, a redirecting `index.html`); `extension/editor/` is the copy the Chrome package uses. `dist/` also holds the packaged zip. All build output is gitignored.
 
 ## Editing PhotoCraft (patch-only workflow)
 
@@ -88,7 +98,7 @@ Notes:
   temporary baseline, so the patch applies **after** the earlier patches.
 - The submodule worktree after a build intentionally shows `M` files; the superproject only
   records the pinned gitlink. Do not stage or commit those files in the parent repository.
-- Never put `target/`, `dist/`, `corpus/`, `plan/`, `log/`, the branding PNG
+- Never put `target/`, `dist/`, `corpus/`, the upstream `plan/` notebook, `log/`, the branding PNG
   (`scripts/apply-branding-assets.sh` installs it locally) or generated editor assets into a patch.
 - `cargo fmt --check` reports three pre-existing formatting diffs in patched SimplePhoto files
   (`credits.rs`, `links.rs`); leave them unless the change touches those lines.
@@ -156,8 +166,8 @@ as the editor sets them; the defaults are the Pro dark palette (`--bg #1e1e1e`, 
 | `scripts/` | Bootstrap, patch, branding, web build, tutorial build, packaging |
 | `branding/` | SimplePhoto logo and i18n overrides |
 | `docs/` | Store screenshots and tutorial previews |
-| `plan/` | Historical implementation plan and patch notes |
-| `dist/` | Packaged extension zips (gitignored) |
+| `openspec/` | Spec-driven baseline (`openspec/specs/`), active changes, and archived historical plans |
+| `dist/` | Standalone web build (`dist/web/`) and packaged extension zips (gitignored) |
 
 Conventions: user-facing editor text goes through PhotoCraft's i18n (English key) or the tutorial
 i18n files; keep the bundled tutorials in all seven shipped languages (`en`, `ja`, `zh-hans`,

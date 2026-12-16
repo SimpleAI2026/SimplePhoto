@@ -1,0 +1,30 @@
+schema: spec-driven
+
+context: |
+  SimplePhoto：Chrome Manifest V3 产品壳，内嵌 PhotoCraft（thirdparty/photocraft submodule）的 WASM Web 编辑器。
+  PhotoCraft 的永久改动只以 patches/NNNN-*.patch 记录并按文件名顺序应用，不把子模块工作区当作真相源；
+  SimplePhoto 自有文件（extension/、tutorials/、branding/、scripts/、build.sh、docs/、openspec/、patches/）留在仓库根。
+
+  所有产物用简体中文；change-id 用动词开头的 kebab-case；OpenSpec 结构标题与 SHALL/MUST 保持英文。
+
+  openspec/ 是唯一活动计划，不新建 plan/ 目录；历史计划已归档在 openspec/changes/archive/。
+  openspec/specs/<capability>/spec.md 是现状基线，动手前先读相关能力。
+  纯重构 / 工具 / 文档类变更在变更目录的 .openspec.yaml 设 skip_specs: true，不为通过校验编造需求。
+
+rules:
+  proposal:
+    - 区分已在代码或文档中核实的事实与推断，并说明明确不做的范围
+    - 说明是否改变现状 specs 以及影响的能力
+  specs:
+    - 每个 Requirement 至少一个 Scenario；使用 ADDED/MODIFIED/REMOVED Requirements 语法
+    - Requirement 描述聚焦可观察行为并控制在 500 字符以内
+  design:
+    - 覆盖 submodule / patch 工作流、MV3 构建与 CSP，以及需要用户决定的问题
+  tasks:
+    - 任务可执行、可验证；实施前需要用户明确批准
+
+operations:
+  apply:
+    guidance:
+      - 仅在用户明确批准该 change 后实施
+      - 不提交、不推送，除非用户明确要求

@@ -2,13 +2,13 @@
 # SimplePhoto build entry point.
 #
 #   ./build.sh                 # patches + web/WASM editor + Chrome extension zip
-#   ./build.sh web             # patches + web/WASM editor into extension/editor
+#   ./build.sh web             # patches + web/WASM editor into dist/web/ (and extension/editor)
 #   ./build.sh extension       # patches + web/WASM editor + extension zip (implies web)
 #   ./build.sh all             # same as no target
 #
 # Flags:
 #   --skip-apply   use the current thirdparty/photocraft worktree as-is (no reset/apply)
-#   --skip-build   reuse the existing photocraft dist/web (no trunk build)
+#   --skip-build   reuse the existing photocraft trunk output (no trunk build)
 #   -h, --help     this text
 #
 # The steps are the scripts the README documents; this file only wraps them so contributors do
@@ -57,7 +57,7 @@ else
 fi
 
 build_web() {
-  echo "==> building web/WASM editor -> extension/editor"
+  echo "==> building web/WASM editor -> dist/web/ (extension/editor for the package)"
   if [ "$SKIP_BUILD" -eq 1 ]; then
     ./scripts/build-web-assets.sh --skip-build
   else
@@ -79,8 +79,8 @@ case "$TARGET" in
   all | extension | chrome | plugin) package_extension ;;
 esac
 
-if [ -f extension/editor/BUILD_INFO.txt ]; then
-  echo "==> web: extension/editor/ ($(sed -n 's/^photocraft_sha=//p' extension/editor/BUILD_INFO.txt | cut -c1-12))"
+if [ -f dist/web/editor/BUILD_INFO.txt ]; then
+  echo "==> web: dist/web/ ($(sed -n 's/^photocraft_sha=//p' dist/web/editor/BUILD_INFO.txt | cut -c1-12))"
 fi
 if [ "$TARGET" != "web" ]; then
   ls -1t dist/simplephoto-extension-*.zip 2>/dev/null | head -1 | sed 's/^/==> extension: /'

@@ -30,8 +30,8 @@ fi
 ./scripts/check-extension-size.sh
 rm -rf "$OUT_DIR/$NAME" "$OUT_DIR/$NAME.zip"
 mkdir -p "$OUT_DIR/$NAME"
-rsync -a --exclude '.DS_Store' "$ROOT/extension/" "$OUT_DIR/$NAME/"
-# Destination name is LICENSE-PHOTCRAFT-MIT (plan typo: not LICENSE-PHOTCRAFT-MIT path source)
+rsync -a --exclude '.DS_Store' --exclude '.gitkeep' --exclude '.trunk-lock' "$ROOT/extension/" "$OUT_DIR/$NAME/"
+# Destination name is LICENSE-PHOTCRAFT-MIT.
 cp "$ROOT/thirdparty/photocraft/LICENSE-MIT" "$OUT_DIR/$NAME/LICENSE-PHOTCRAFT-MIT"
 cp "$ROOT/thirdparty/photocraft/NOTICE" "$OUT_DIR/$NAME/NOTICE-PHOTCRAFT"
 (cd "$OUT_DIR" && zip -qr9 "$NAME.zip" "$NAME")

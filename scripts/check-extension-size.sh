@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 EDITOR="$ROOT/extension/editor"
-# Soft budget: plan/06 originally suggested 28 MiB. Trunk release wasm grew with
+# Soft budget: the original v0 plan suggested 28 MiB. Trunk release wasm grew with
 # the photocraft pin: ~29 MiB on 287352bf, ~30 MiB on 3d60ad01, ~37.6 MiB on
 # e052eabf (0.1.7). Pin e0b1d8ff5 measured 81,953,436 bytes (~78.1 MiB) after
 # wasm-opt -Oz --converge (only ~1 KiB smaller than rustc wasm-release output);

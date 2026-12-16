@@ -14,7 +14,7 @@ Pinned PhotoCraft: `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`
 
 ## v0 decisions
 
-- **Full-tab only** — editor opens as a Chrome extension page (`chrome-extension://…/editor/…`), not a content-script overlay.
+- **Standalone window** — the action opens the editor extension page (`chrome-extension://…/editor/…`) in its own 1280×800 window, not a content-script overlay. With no deep-link query, clicking the action focuses the existing editor window; a query opens a new window.
 - **No chrome.downloads bridge for v0** — Save/Export keeps PhotoCraft web semantics (`<a download>` + `write_unconfirmed: true`). No `downloads` permission; no photocraft patches.
 - **Open** — same as web via `rfd`; splash New/Open UI confirmed working.
 
