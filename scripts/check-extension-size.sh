@@ -6,11 +6,13 @@ EDITOR="$ROOT/extension/editor"
 # the photocraft pin: ~29 MiB on 287352bf, ~30 MiB on 3d60ad01, ~37.6 MiB on
 # e052eabf (0.1.7). Pin e0b1d8ff5 measured 81,953,436 bytes (~78.1 MiB) after
 # wasm-opt -Oz --converge (only ~1 KiB smaller than rustc wasm-release output);
-# re-measure when the pin moves. Allow 80 MiB wasm / 48 MiB zip. 0.1.15's nineteen 1080 × 1440 wallpaper
+# pin 2d6fc4fe measured 94,577,843 bytes (~90.2 MiB) wasm and a 54,001,509-byte
+# (~51.5 MiB) extension zip. Re-measure when the pin moves.
+# Allow 96 MiB wasm / 64 MiB zip. 0.1.15's nineteen 1080 × 1440 wallpaper
 # samples grew the packaged zip to ~43.4 MiB; quality was not crushed to stay
 # under the old 40 MiB soft cap. Chrome Web Store package limits are much higher.
-MAX_WASM=$((80 * 1024 * 1024))
-MAX_ZIP=$((48 * 1024 * 1024))
+MAX_WASM=$((96 * 1024 * 1024))
+MAX_ZIP=$((64 * 1024 * 1024))
 
 shopt -s nullglob
 wasms=("$EDITOR"/*_bg.wasm)

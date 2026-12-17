@@ -24,7 +24,7 @@ repository. Read this file before changing code or building.
 5. SimplePhoto-only files stay at the root: `extension/`, `tutorials/`, `branding/`, `scripts/`,
    `build.sh`, `docs/`, `openspec/`, `patches/`.
 
-**Pinned PhotoCraft commit:** `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`
+**Pinned PhotoCraft commit:** `2d6fc4fe75316021f9cf036a7bf6852a3e644832`
 **Patch order:** `patches/*.patch`, applied in filename order.
 
 ## 计划与变更（OpenSpec）
@@ -86,7 +86,7 @@ git add -A
 git diff --cached > ../../patches/0007-short-description.patch
 
 cd ../..
-git -C thirdparty/photocraft reset --hard 38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84
+git -C thirdparty/photocraft reset --hard 2d6fc4fe75316021f9cf036a7bf6852a3e644832
 git -C thirdparty/photocraft clean -fdq
 ./scripts/apply-patches.sh             # verify the whole series, now including 0007
 git -C thirdparty/photocraft status -sb

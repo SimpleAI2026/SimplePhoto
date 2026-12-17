@@ -1,8 +1,8 @@
 diff --git a/crates/io/src/psd_import.rs b/crates/io/src/psd_import.rs
-index 7547f305d..2315e3c71 100644
+index 79ee676355..8464de959e 100644
 --- a/crates/io/src/psd_import.rs
 +++ b/crates/io/src/psd_import.rs
-@@ -195,6 +195,65 @@ struct Placement {
+@@ -209,6 +209,65 @@ struct Placement {
      warp: Option<photocraft_geom::warp::Warp>,
  }
  
@@ -68,7 +68,7 @@ index 7547f305d..2315e3c71 100644
  impl Ctx<'_> {
      fn allocation_failed(&mut self, error: impl std::fmt::Display) {
          let message = format!("PSD pixel allocation failed: {error}");
-@@ -266,6 +325,9 @@ impl Ctx<'_> {
+@@ -280,6 +339,9 @@ impl Ctx<'_> {
          if r.is_empty() || r.size().is_err() || self.fatal_error.is_some() {
              return Surface::new(self.fmt);
          }
@@ -78,7 +78,7 @@ index 7547f305d..2315e3c71 100644
          let (w, h) = r.size().unwrap_or((0, 0));
          let s = self.fmt.sample;
          let (depth, version) = (self.file.header.depth, self.file.header.version);
-@@ -341,6 +403,57 @@ impl Ctx<'_> {
+@@ -354,6 +416,57 @@ impl Ctx<'_> {
          surf
      }
  
@@ -136,7 +136,7 @@ index 7547f305d..2315e3c71 100644
      /// Restores the selected user mask from its channel and metadata, recording an
      /// integrity failure if the mask channel cannot be decoded.
      fn record_mask(&mut self, rec: &LayerRecord, name: &str) -> Option<LayerMask> {
-@@ -1398,7 +1511,8 @@ fn decode_merged(
+@@ -1527,7 +1640,8 @@ fn decode_merged(
      cx: &mut Ctx<'_>,
  ) -> Option<Option<craft_psd::Result<Vec<u8>>>> {
      if merged_needed(file) {

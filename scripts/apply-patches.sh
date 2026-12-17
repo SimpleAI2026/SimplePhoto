@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PC="$ROOT/thirdparty/photocraft"
 PATCH_DIR="$ROOT/patches"
-PIN="38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84"
+PIN="2d6fc4fe75316021f9cf036a7bf6852a3e644832"
 
 if [ ! -d "$PC/.git" ] && [ ! -f "$PC/.git" ]; then
   echo "error: photocraft submodule missing at $PC — run ./scripts/bootstrap-submodule.sh" >&2

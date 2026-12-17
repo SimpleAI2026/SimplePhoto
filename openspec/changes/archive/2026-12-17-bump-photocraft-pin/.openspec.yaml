@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-12-17
+goal: 更新 PhotoCraft pin 到最新上游并保证 SimplePhoto 的补丁与功能继续可用

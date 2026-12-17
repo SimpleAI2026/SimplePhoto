@@ -93,7 +93,7 @@ Web 构建产物在 `dist/web/`（editor、tutorials、samples），扩展包为
 
 - Agent/贡献者规则、构建目标与 patch-only 工作流：[`AGENTS.md`](AGENTS.md)。
 - 计划与现状规格见 [`openspec/`](openspec/)；现状基线在 [`openspec/specs/`](openspec/specs/)，历史 v0 / i18n 计划归档在 [`openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/`](openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/README.md)。
-- PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `38e8bb8f6e5c67a32ca2e9bb92eb371e75bc1e84`）。
+- PhotoCraft 以 Git submodule 钉在 `thirdparty/photocraft`（SHA `2d6fc4fe75316021f9cf036a7bf6852a3e644832`）。
 - 对上游的永久改动只进 `patches/*.patch`。用 `./scripts/apply-patches.sh` 从钉住基线应用；不要把脏 submodule 当真相源。策略见 [`AGENTS.md`](AGENTS.md#editing-photocraft-patch-only-workflow)，历史说明见归档的 [`patches.md`](openspec/changes/archive/2026-12-16-migrate-plan-to-openspec/legacy/plan/patches.md)。
 - 平台 / 桥接说明：`extension/PLATFORM.md`。
 - `extension/editor/` 与独立 Web 构建 `dist/web/` 都被 **gitignore**，由 `build-web-assets.sh` 重新生成。

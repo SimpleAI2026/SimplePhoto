@@ -1,31 +1,14 @@
-diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 96bf7d9b3..0ef886621 100644
---- a/crates/ui-egui/src/app/frame.rs
-+++ b/crates/ui-egui/src/app/frame.rs
-@@ -231,7 +231,13 @@ impl PhotocraftApp {
-         AppShell::new(WindowKey::main())
-             .window_title(window_title)
-             .screen_mode(Bind::bound(&mut mode))
--            .title_bar_if(menu_bar, |app| Some(panels::region_versions::title_bar(app)), |ui, _cx, app| panels::title_bar(app, ui))
-+            // The extension's Language / Appearance popups hang outside the title-bar room. Run that
-+            // bar every pass so a replay cannot restore a stale popup or leak their wheel to Home.
-+            .title_bar_if(
-+                menu_bar,
-+                |app: &PhotocraftApp| app.services.native_menu.is_some().then(|| panels::region_versions::title_bar(app)),
-+                |ui, _cx, app| panels::title_bar(app, ui),
-+            )
-             .options_bar(options_bar && !home, |app| Some(panels::region_versions::options_bar(app)), |ui, _cx, app| panels::options_bar(app, ui))
-             .status(status_bar && !home, |app| Some(panels::region_versions::status_bar(app)), |ui, _cx, app| panels::status_bar(app, ui))
-             .body(|ui, cx, app| {
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
-index 020b4ec57..786ef0675 100644
+index e72d0cbf36..7abc43fe54 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
 +++ b/crates/ui-egui/src/panels/title_bar.rs
-@@ -1,17 +1,37 @@
+@@ -1,17 +1,55 @@
+-use craft::ui::contract::Show as _;
 +use craft::i18n::Words;
 +use craft::keymap::CommandRef;
 +use craft::menu::{Node, ThemeLabels};
- use craft::ui::contract::Show as _;
++use craft::ui::contract::{Bind, Entry, Props as _, Show as _, Sizing};
++use craft::ui::pickers::Select;
  use craft::ui::shell::{Title, TitleBar};
  
  use super::{PhotocraftApp, brand};
@@ -56,13 +39,30 @@ index 020b4ec57..786ef0675 100644
 +    let current_lang = lang_pairs.iter().find(|(code, _)| *code == lang).map(|(_, name)| name.clone()).unwrap_or_else(|| lang.clone());
 +    let appearance_labels = appearance_labels();
 +    let appearance_nodes = crate::prefs_ui::theme_menu(app).items(&appearance_labels);
++    let appearance_entries: Vec<Entry<CommandRef>> = appearance_nodes
++        .iter()
++        .filter_map(|node| match node {
++            Node::Item(item) => Some(
++                Entry::new(item.command.clone(), item.label.clone())
++                    .checked(item.kind.checked() == Some(true))
++                    .enabled(item.enabled),
++            ),
++            Node::Separator => Some(Entry::separator()),
++            _ => None,
++        })
++        .collect();
++    let current_theme = appearance_nodes.iter().find_map(|node| match node {
++        Node::Item(item) if item.kind.checked() == Some(true) => Some(item.command.clone()),
++        _ => None,
++    });
 +    let current_appearance = appearance_choice_label(&appearance_nodes).unwrap_or_else(|| appearance_labels.theme.as_str().to_string());
++    let language_entries: Vec<Entry<String>> = lang_pairs.iter().map(|(code, name)| Entry::new(code.clone(), name.clone())).collect();
 +    let mut picked_lang: Option<String> = None;
 +    let mut picked_theme: Option<CommandRef> = None;
      let out = TitleBar::new().show_titled(
          ui,
          Title::new(title),
-@@ -22,14 +42,131 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -22,14 +60,113 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                  crate::menus::menu_bar(app, ui);
              }
          },
@@ -72,11 +72,10 @@ index 020b4ec57..786ef0675 100644
 +                return;
 +            }
 +            // The title-bar end region top-aligns children when a members' line is present, so a
-+            // raw ComboBox sits high on the bar. A row as tall as the slot centres both pickers.
++            // row as tall as the slot centres both pickers.
 +            let height = trailing_row_height(ui);
-+            let gap = ui.spacing().item_spacing.x;
 +            ui.allocate_ui_with_layout(
-+                egui::vec2(APPEARANCE_COMBO_W + LANGUAGE_COMBO_W + gap, height),
++                egui::vec2(APPEARANCE_COMBO_W + LANGUAGE_COMBO_W + ui.spacing().item_spacing.x, height),
 +                egui::Layout::left_to_right(egui::Align::Center),
 +                |ui| {
 +                    ui.set_min_height(height);
@@ -85,44 +84,43 @@ index 020b4ec57..786ef0675 100644
 +                        let tight = (height - 6.0).clamp(16.0, ui.spacing().interact_size.y);
 +                        ui.spacing_mut().interact_size.y = tight;
 +                    }
-+                    let appear_text = current_appearance.clone();
-+                    let appear = egui::ComboBox::from_id_salt("titlebar-appearance")
-+                        .selected_text(appear_text)
-+                        .width(APPEARANCE_COMBO_W)
-+                        .show_ui(ui, |ui| {
-+                            for node in &appearance_nodes {
-+                                match node {
-+                                    Node::Separator => {
-+                                        ui.separator();
-+                                    }
-+                                    Node::Item(item) => {
-+                                        let on = item.kind.checked() == Some(true);
-+                                        if ui.selectable_label(on, &item.label).clicked() {
-+                                            picked_theme = Some(item.command.clone());
-+                                        }
-+                                    }
-+                                    _ => {}
++                    if let Some(theme) = current_theme.clone() {
++                        ui.allocate_ui_with_layout(
++                            egui::vec2(APPEARANCE_COMBO_W, height),
++                            egui::Layout::left_to_right(egui::Align::Center),
++                            |ui| {
++                                let mut selected = theme;
++                                let out = Select::new(tl!("Appearance").to_string(), Bind::bound(&mut selected), &appearance_entries)
++                                    .id_salt("titlebar-appearance")
++                                    .sizing(Sizing::FillWidth)
++                                    .no_wheel_picking()
++                                    .unlisted_label(current_appearance.clone())
++                                    .show(ui);
++                                if let Some(command) = out.events.committed() {
++                                    picked_theme = Some(command.clone());
 +                                }
++                            },
++                        );
++                    }
++                    ui.allocate_ui_with_layout(
++                        egui::vec2(LANGUAGE_COMBO_W, height),
++                        egui::Layout::left_to_right(egui::Align::Center),
++                        |ui| {
++                            let mut selected = lang.clone();
++                            let out = Select::new(tl!("Language").to_string(), Bind::bound(&mut selected), &language_entries)
++                                .id_salt("titlebar-language")
++                                .sizing(Sizing::FillWidth)
++                                .no_wheel_picking()
++                                .unlisted_label(current_lang.clone())
++                                .show(ui);
++                            if let Some(code) = out.events.committed() {
++                                picked_lang = Some(code.clone());
 +                            }
-+                        })
-+                        .response
-+                        .accessible_name(tl!("Appearance").to_string());
-+                    let lang_text = current_lang.clone();
-+                    let language = egui::ComboBox::from_id_salt("titlebar-language")
-+                        .selected_text(lang_text)
-+                        .width(LANGUAGE_COMBO_W)
-+                        .show_ui(ui, |ui| {
-+                            for (code, name) in &lang_pairs {
-+                                if ui.selectable_label(*code == lang, name).clicked() {
-+                                    picked_lang = Some(code.clone());
-+                                }
-+                            }
-+                        })
-+                        .response
-+                        .accessible_name(tl!("Language").to_string());
-+                    // The title bar runs before Home. Clear wheel left over by a combo popup so
-+                    // the start-screen ScrollArea does not pan the card grid underneath it.
-+                    absorb_scroll_over_combos(ui, ui.min_rect(), &[appear.id, language.id]);
++                        },
++                    );
++                    // The title bar runs before Home. Clear wheel left over by a picker so the
++                    // start-screen ScrollArea does not pan the card grid underneath it.
++                    absorb_scroll_over_title_controls(ui, ui.min_rect());
 +                },
 +            );
 +        },
@@ -156,29 +154,13 @@ index 020b4ec57..786ef0675 100644
 +    })
 +}
 +
-+/// Whether the pointer is over an open Language / Appearance combo popup.
-+fn pointer_over_combo_popup(ctx: &egui::Context, button_ids: &[egui::Id]) -> bool {
-+    let Some(pos) = ctx.input(|i| i.pointer.hover_pos().or_else(|| i.pointer.interact_pos())) else {
-+        return false;
-+    };
-+    button_ids.iter().any(|&id| {
-+        if !egui::ComboBox::is_open(ctx, id) {
-+            return false;
-+        }
-+        let popup_id = id.with("popup");
-+        ctx.layer_id_at(pos).is_some_and(|layer| layer.id == popup_id) || ctx.memory(|m| m.area_rect(popup_id).is_some_and(|rect| rect.contains(pos)))
-+    })
-+}
-+
-+/// Consume leftover wheel delta when the pointer is over a title-bar combo or its open popup.
++/// Consume leftover wheel delta when the pointer is over the title-bar pickers.
 +///
 +/// The start-screen card grid lives in a ScrollArea shown after this bar. A wheel over the closed
-+/// pickers, or over an open menu that hangs into that grid, would otherwise scroll both. The
-+/// extension title bar runs every pass so this always follows the popup's own ScrollArea.
-+fn absorb_scroll_over_combos(ui: &egui::Ui, row: egui::Rect, button_ids: &[egui::Id]) {
++/// pickers would otherwise scroll it too while the pickers ignore the wheel.
++fn absorb_scroll_over_title_controls(ui: &egui::Ui, row: egui::Rect) {
 +    let over_row = ui.input(|i| i.pointer.hover_pos().or_else(|| i.pointer.interact_pos()).is_some_and(|pos| row.contains(pos)));
-+    let over_popup = pointer_over_combo_popup(ui.ctx(), button_ids);
-+    if !over_row && !over_popup {
++    if !over_row {
 +        return;
 +    }
 +    ui.ctx().input_mut(|input| {
@@ -194,9 +176,9 @@ index 020b4ec57..786ef0675 100644
 +
  /// The title the bar shows: the active document's name with a dot when it has unsaved changes, or the app name with
  /// no document open. With Preferences › Interface › Show File Name In Title off, the file name drops out and the app
- /// name (and the dot) remains, since the tabs already name the file (#5037).
+ /// name (and the dot) remains, since the tabs already name the file (#5037). A Copyrighted document's title starts
 diff --git a/crates/ui-egui/src/panels/title_bar/tests.rs b/crates/ui-egui/src/panels/title_bar/tests.rs
-index 1b7006f68..5e89ffe3c 100644
+index a7ca0237f8..e40b45be0c 100644
 --- a/crates/ui-egui/src/panels/title_bar/tests.rs
 +++ b/crates/ui-egui/src/panels/title_bar/tests.rs
 @@ -2,7 +2,10 @@ use craft::host::target::{Backend, Os, Runtime, WindowKind};
@@ -263,10 +245,10 @@ index 1b7006f68..5e89ffe3c 100644
 +    h.run_steps(2);
 +    let labels = super::appearance_labels();
 +    let theme = crate::prefs_ui::theme_menu(h.state()).items(&labels).into_iter().find_map(|node| match node {
-+        craft::menu::Node::Item(item) if item.kind.checked() != Some(true) => Some(item.label),
++        craft::menu::Node::Item(item) if item.kind.checked() == Some(true) => Some(item.label),
 +        _ => None,
 +    });
-+    let popup = painted(&h, &theme.expect("an unchecked theme row")).map(|(rect, _)| rect).expect("the Appearance popup");
++    let popup = painted(&h, &theme.expect("the current theme row")).map(|(rect, _)| rect).expect("the Appearance popup");
 +    crate::options_bar_mode_wheel_tests::wheel(&mut h, popup.center(), -4.0);
 +    let after = painted(&h, "Matterhorn Sunset").map(|(rect, _)| rect).expect("the Home card grid");
 +    assert_eq!(after, before, "an open picker does not scroll Home underneath its popup");

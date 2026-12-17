@@ -1,18 +1,18 @@
 diff --git a/apps/photocraft-web/Cargo.toml b/apps/photocraft-web/Cargo.toml
-index 8171db5ed..28ab2364b 100644
+index b251d0e8db..13dec0a5ef 100644
 --- a/apps/photocraft-web/Cargo.toml
 +++ b/apps/photocraft-web/Cargo.toml
 @@ -36,7 +36,7 @@ rfd = { workspace = true }
  wasm-bindgen = "0.2"
  wasm-bindgen-futures = "0.4"
  js-sys = "0.3"
--web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
-+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlIFrameElement", "MessageEvent", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
+-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "KeyboardEvent", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
++web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlIFrameElement", "MessageEvent", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "KeyboardEvent", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
  
  [dev-dependencies]
  photocraft-paint = { workspace = true }
 diff --git a/apps/photocraft-web/index.html b/apps/photocraft-web/index.html
-index 92fa76123..c6c152c71 100644
+index 92fa76123e..c6c152c710 100644
 --- a/apps/photocraft-web/index.html
 +++ b/apps/photocraft-web/index.html
 @@ -8,6 +8,15 @@
@@ -32,7 +32,7 @@ index 92fa76123..c6c152c71 100644
        padding: 0 16px; text-align: center; color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
      #photocraft_loading p { margin: 0 0 8px; max-width: 420px; line-height: 1.5; }
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index c10c69565..3c9da962c 100644
+index ec8c54c484..ad3fdb5e9d 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
 @@ -1,7 +1,7 @@
@@ -53,7 +53,7 @@ index c10c69565..3c9da962c 100644
  use wasm_bindgen::JsCast as _;
  
  use crate::preset_bridge::{ActionRecovery, SaveWarning};
-@@ -296,6 +296,160 @@ fn show_stopped(trap_message: &str) {
+@@ -355,6 +355,160 @@ fn show_stopped(trap_message: &str) {
      }
  }
  
@@ -214,7 +214,7 @@ index c10c69565..3c9da962c 100644
  fn query() -> String {
      web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
  }
-@@ -658,6 +812,12 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
+@@ -734,6 +888,12 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
                  reply.send(Some(FileDialogAnswer::SaveTo(name)));
              }
          })),
@@ -228,10 +228,10 @@ index c10c69565..3c9da962c 100644
          // A download may be cancelled and never reports back: it doesn't save the document.
          write_unconfirmed: true,
 diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
-index e927fb981..1f5fa419d 100644
+index 53473dae54..2272416986 100644
 --- a/crates/engine-core/src/shell_commands.rs
 +++ b/crates/engine-core/src/shell_commands.rs
-@@ -81,6 +81,10 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+@@ -86,6 +86,10 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
      // Photoshop's Ctrl+Tab and Ctrl+Shift+Tab, on macOS too (⌘Tab belongs to the system, #2340).
      ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
      ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
@@ -243,10 +243,10 @@ index e927fb981..1f5fa419d 100644
      ("help.website", "SimplePhoto Website", &["Help"], None),
      ("help.github", "SimplePhoto on GitHub", &["Help"], None),
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index a88e4634a..df36ede71 100644
+index 58db11db1d..b6c3612a69 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -286,6 +286,8 @@ impl PhotocraftApp {
+@@ -336,6 +336,8 @@ impl PhotocraftApp {
          view_cmds::persist(self, &ctx);
          self.automation_input = false;
          native_menu::sync(self, &ctx);
@@ -256,12 +256,12 @@ index a88e4634a..df36ede71 100644
  }
  
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index e2015e9e9..4d7cec0f7 100644
+index 5cc1abcbc7..dcb61b2ae7 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -23,9 +23,11 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-     let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
-     let recent = if show_recent { crate::home_recent_ui::recent_files(app, HOME_RECENT) } else { Vec::new() };
+@@ -22,9 +22,11 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let cap = app.recent_cap();
+     let recent = if show_recent { crate::home_recent_ui::recent_files(app, cap) } else { Vec::new() };
      let thumbs = crate::home_recent_ui::thumbnails(&ctx);
 +    // The Learn panel occupies the Home content column; remember where that is for the command.
 +    crate::links::remember_home_room(&ctx, ui.available_rect_before_wrap());
@@ -272,7 +272,7 @@ index e2015e9e9..4d7cec0f7 100644
      let footer = footer_links();
      let templates = crate::home_samples::templates();
      // With no recents the sample grid includes the open card, so the large empty-page drop card stays hidden.
-@@ -85,12 +87,14 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+@@ -88,12 +90,14 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
      let _ = (app, path);
  }
  
@@ -293,26 +293,25 @@ index e2015e9e9..4d7cec0f7 100644
  }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 0d4ebf4dd..d687730f5 100644
+index 2632946678..ed1e773123 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -251,10 +251,10 @@ pub(crate) use services::saved_revision_after_write;
+@@ -258,9 +258,10 @@ pub(crate) use services::saved_revision_after_write;
  pub use services::{
      AdoptAutosaveFn, AppendTextFn, AutomationAuthorizeFn, AutomationCommandFn, AutomationLocateFn, AutomationOpenPcraftFn, AutomationReadFn,
      AutomationServices, AutomationWriteFn, AutosaveFn, AutosaveResultsFn, CapsLockFn, ClipboardGetFn, ClipboardGetSvgFn, ClipboardSetFn, ClipboardUnreadableFn,
 -    CursorPosFn, DiscardAutosaveFn, ExportFn, ExportSettings, ExternalSvgEditor, ExternalSvgSession, ExternalVectorSave, ExternalVectorSource, FileStamp,
--    FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenUrlFn, OsEventsFn, PenEndFn, PhotoshopShortcutsFn, PlaceInbox,
--    PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, Services, SystemThemeFn, TabletPollFn, WindowFrameFn,
--    WriteFn,
+-    FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenUrlFn, OsEventsFn, PenBarrelFn, PenEndFn, PhotoshopShortcutsFn, PlaceInbox,
+-    PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, SaveWindowFn, Services, SystemThemeFn, TabletPollFn, TrashFn,
 +    CloseTutorialsFn, CursorPosFn, DiscardAutosaveFn, ExportFn, ExportSettings, ExternalSvgEditor, ExternalSvgSession, ExternalVectorSave, ExternalVectorSource,
-+    FileStamp, FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenTutorialsFn, OpenUrlFn, OsEventsFn, PenEndFn, PhotoshopShortcutsFn,
-+    PlaceInbox, PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, Services, SystemThemeFn, TabletPollFn, TutorialsFrame,
-+    WindowFrameFn, WriteFn,
++    FileStamp, FileStampFn, FormatChoices, ImportFn, Inbox, LoadTextFn, OpenExternalSvgFn, OpenTutorialsFn, OpenUrlFn, OsEventsFn, PenBarrelFn, PenEndFn,
++    PhotoshopShortcutsFn, PlaceInbox, PrimaryDownFn, RecoverFn, Recoverable, RightButtonDownFn, SameFileFn, SaveFileFn, SaveTextFn, SaveWindowFn, Services,
++    SetTutorialsThemeFn, SetTutorialsVisibleFn, SystemThemeFn, TabletPollFn, TrashFn, TutorialsFrame,
+     WindowFrameFn, WriteFn,
  };
- pub(crate) use services::{opaque_layer, saves_flat_in_place};
- pub use text::cjk_fonts;
+ pub use services::{AutomationImportFn, AutomationReadResult, AutomationSaveFn};
 diff --git a/crates/ui-egui/src/links.rs b/crates/ui-egui/src/links.rs
-index 2698ac6b7..debdf2c50 100644
+index 0f335d45bc..52a76d7042 100644
 --- a/crates/ui-egui/src/links.rs
 +++ b/crates/ui-egui/src/links.rs
 @@ -3,7 +3,7 @@
@@ -322,9 +321,9 @@ index 2698ac6b7..debdf2c50 100644
 -use crate::PhotocraftApp;
 +use crate::{PhotocraftApp, TutorialsFrame};
  
- pub const APP_PAGE: &str = "https://github.com/SimpleAI2026/SimplePhoto";
- /// Bundled curriculum, relative to the editor page (`chrome-extension://<id>/editor/…`
-@@ -38,6 +38,163 @@ pub fn url_for(id: &str) -> Option<&'static str> {
+ /// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
+ /// Classic gradient's Smart Object alert opens with Learn More (#12584).
+@@ -41,6 +41,163 @@ pub fn url_for(id: &str) -> Option<&'static str> {
      .copied()
  }
  
@@ -488,7 +487,7 @@ index 2698ac6b7..debdf2c50 100644
  /// Open `url` in the system browser (a new tab on the web) and note it in the status bar. Prefers
  /// the platform `open_url` service (reliable on Windows/macOS/Linux); falls back to `ctx.open_url`.
  pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
-@@ -79,4 +236,66 @@ mod tests {
+@@ -91,4 +248,66 @@ mod tests {
          open(&mut app, &ctx, GITHUB);
          assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(GITHUB));
      }
@@ -556,10 +555,10 @@ index 2698ac6b7..debdf2c50 100644
 +    }
  }
 diff --git a/crates/ui-egui/src/menus/invoke.rs b/crates/ui-egui/src/menus/invoke.rs
-index f8d93e76c..40d67f5cb 100644
+index 640f1094e7..75cb7cdf41 100644
 --- a/crates/ui-egui/src/menus/invoke.rs
 +++ b/crates/ui-egui/src/menus/invoke.rs
-@@ -935,8 +935,9 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
+@@ -1309,8 +1309,9 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
      }
  }
  
@@ -571,7 +570,7 @@ index f8d93e76c..40d67f5cb 100644
      let code = match LanguageChoice::from_command(&CommandRef::with_params(LANGUAGE_COMMAND, params.clone())) {
          Some(LanguageChoice::Automatic) => "auto".to_string(),
          // Serbian was `sr` before the catalogs moved to craft-i18n; old scripts still switch.
-@@ -947,7 +948,11 @@ fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, St
+@@ -1321,7 +1322,11 @@ fn language_command(app: &mut PhotocraftApp, params: &Value) -> Result<Value, St
      if code != "auto" && !crate::i18n::Lang::all().any(|lang| lang.code() == code) {
          return Err(format!("unknown UI language `{code}`"));
      }
@@ -584,7 +583,7 @@ index f8d93e76c..40d67f5cb 100644
  }
  
  fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
-@@ -963,11 +968,16 @@ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
+@@ -1330,11 +1335,16 @@ fn invoke_window_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
              Some(crate::prefs_ui::step_brightness(app, ctx, id == "view.lightenInterface").map(|()| json!({"theme": app.ui.theme.id().as_str()})))
          }
          THEME_COMMAND => Some(theme_command(app, ctx, params)),
@@ -603,19 +602,19 @@ index f8d93e76c..40d67f5cb 100644
              let count = app.session.documents().len();
              let active = app.session.active_index().ok_or("no document open")?;
 diff --git a/crates/ui-egui/src/menus/state.rs b/crates/ui-egui/src/menus/state.rs
-index 9895578af..8553e8a49 100644
+index 1719da2325..4c740a30e1 100644
 --- a/crates/ui-egui/src/menus/state.rs
 +++ b/crates/ui-egui/src/menus/state.rs
-@@ -123,7 +123,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
+@@ -300,7 +300,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
          | "window.panel.closeOthers"
          | "window.panel.minimize"
          | "window.panel.iconic" => !app.workspaces.set.locked,
 -        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" => true,
 +        "file.open" | "file.exit" | "file.clearRecent" | "file.removeRecent" | "help.about" | "help.systemInfo" | "edit.search" | "window.learn" => true,
+         "help.checkForUpdates" => app.updates_rt.available(),
          i if i.starts_with("file.openRecent.") => true,
          i if i.starts_with(DOCUMENT_ITEM) => true,
-         i if crate::links::url_for(i).is_some() => true,
-@@ -138,9 +138,9 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
+@@ -317,9 +317,9 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
          "window.togglePanels" => true,
          // With one document open the key stays quiet, as in Photoshop, rather than reporting why.
          "window.nextDocument" | "window.previousDocument" => app.session.active().is_some(),
@@ -629,7 +628,7 @@ index 9895578af..8553e8a49 100644
          i if proof_preset(i).is_some() => app.session.active().is_some(),
          // "Custom…" is the full Proof Setup dialog.
 diff --git a/crates/ui-egui/src/panels/title_bar.rs b/crates/ui-egui/src/panels/title_bar.rs
-index 786ef0675..3e8b96df4 100644
+index 7abc43fe54..891ce4b325 100644
 --- a/crates/ui-egui/src/panels/title_bar.rs
 +++ b/crates/ui-egui/src/panels/title_bar.rs
 @@ -1,6 +1,6 @@
@@ -637,10 +636,10 @@ index 786ef0675..3e8b96df4 100644
  use craft::keymap::CommandRef;
 -use craft::menu::{Node, ThemeLabels};
 +use craft::menu::{LANGUAGE_COMMAND, Node, ThemeLabels};
- use craft::ui::contract::Show as _;
+ use craft::ui::contract::{Bind, Entry, Props as _, Show as _, Sizing};
+ use craft::ui::pickers::Select;
  use craft::ui::shell::{Title, TitleBar};
- 
-@@ -107,7 +107,9 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -123,7 +123,9 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
          let _ = crate::menus::invoke(app, ui.ctx(), &cmd.id, cmd.params);
      }
      if let Some(code) = picked_lang {
@@ -652,10 +651,10 @@ index 786ef0675..3e8b96df4 100644
      // The bar never closes the window: File › Exit asks about unsaved work first.
      if out.close_requested {
 diff --git a/crates/ui-egui/src/services.rs b/crates/ui-egui/src/services.rs
-index 9e621dd6f..809463708 100644
+index 1ad275a109..23c8c50768 100644
 --- a/crates/ui-egui/src/services.rs
 +++ b/crates/ui-egui/src/services.rs
-@@ -371,6 +371,24 @@ pub type AgentAutomationFn = Box<dyn Fn(&craft::automation::agents::AgentSetting
+@@ -400,6 +400,28 @@ pub type AgentAutomationFn = Box<dyn Fn(&craft::automation::agents::AgentSetting
  /// Open a URL in the system browser (native) — reliable cross-platform, unlike `ctx.open_url`.
  pub type OpenUrlFn = Box<dyn Fn(&str) -> Result<(), String>>;
  
@@ -676,11 +675,15 @@ index 9e621dd6f..809463708 100644
 +pub type OpenTutorialsFn = Box<dyn Fn(&str, TutorialsFrame) -> Result<(), String>>;
 +/// Hide the tutorials the page shows (web).
 +pub type CloseTutorialsFn = Box<dyn Fn()>;
++/// Show or hide the tutorials panel's frame while an in-window menu is over it (web).
++pub type SetTutorialsVisibleFn = Box<dyn Fn(bool)>;
++/// Send the editor theme's CSS colours to the tutorials panel (web).
++pub type SetTutorialsThemeFn = Box<dyn Fn(&str)>;
 +
  /// Put an RGBA8 image (width, height, pixels) on the OS clipboard.
  pub type ClipboardSetFn = Box<dyn FnMut(u32, u32, &[u8]) -> Result<(), String>>;
  
-@@ -585,6 +603,14 @@ pub struct Services {
+@@ -634,6 +656,14 @@ pub struct Services {
      pub agent_automation: Option<AgentAutomationFn>,
      /// Open a URL in the system browser (native). Falls back to `ctx.open_url` (web) when unset.
      pub open_url: Option<OpenUrlFn>,
@@ -689,9 +692,9 @@ index 9e621dd6f..809463708 100644
 +    /// Hide the bundled tutorials the page shows (web).
 +    pub close_tutorials: Option<CloseTutorialsFn>,
 +    /// Show or hide the tutorials panel's frame while an in-window menu is over it (web).
-+    pub set_tutorials_visible: Option<Box<dyn Fn(bool)>>,
++    pub set_tutorials_visible: Option<SetTutorialsVisibleFn>,
 +    /// Send the editor theme's CSS colours to the tutorials panel (web).
-+    pub set_tutorials_theme: Option<Box<dyn Fn(&str)>>,
++    pub set_tutorials_theme: Option<SetTutorialsThemeFn>,
      /// Preferences ▸ General ▸ Beep When Done: the platform's default beep, played when a
      /// background job finishes successfully. `None` in the web build (and in tests).
      pub beep: Option<fn()>,

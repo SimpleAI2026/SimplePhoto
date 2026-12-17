@@ -1,8 +1,8 @@
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index 2379204fc..c10c69565 100644
+index c3da597f8d..ec8c54c484 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
-@@ -337,13 +337,34 @@ fn browser_languages() -> Vec<String> {
+@@ -402,13 +402,34 @@ fn browser_languages() -> Vec<String> {
      web_sys::window().map(|w| w.navigator().languages().iter().filter_map(|l| l.as_string()).collect()).unwrap_or_default()
  }
  
@@ -38,7 +38,7 @@ index 2379204fc..c10c69565 100644
      let js = |e: wasm_bindgen::JsValue| format!("{e:?}");
      let window = web_sys::window().ok_or("no window")?;
      let init = web_sys::RequestInit::new();
-@@ -447,6 +468,47 @@ impl WebShell {
+@@ -518,6 +539,47 @@ impl WebShell {
          }
          served_fonts::install(&mut self.app, ctx, arrived);
      }
@@ -86,7 +86,7 @@ index 2379204fc..c10c69565 100644
  }
  
  impl eframe::App for WebShell {
-@@ -500,6 +562,7 @@ impl eframe::App for WebShell {
+@@ -576,6 +638,7 @@ impl eframe::App for WebShell {
          }
          self.serve_fonts(ctx);
          self.app.logic_frame(ctx, frame);
@@ -95,25 +95,29 @@ index 2379204fc..c10c69565 100644
      }
  
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 936d56f59..e2015e9e9 100644
+index b0b207d5b6..5cc1abcbc7 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -27,15 +27,20 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -26,19 +26,24 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
      let links = links(app);
      let footer = footer_links();
 +    let templates = crate::home_samples::templates();
 +    // With no recents the sample grid includes the open card, so the large empty-page drop card stays hidden.
-+    let recent_cap = if recent.is_empty() { 0 } else { HOME_RECENT };
++    let recent_cap = if recent.is_empty() { 0 } else { cap };
      let actions = {
          let source = crate::home_recent_ui::source(app, &ctx);
          StartScreen::new(Bind::bound(&mut view), Bind::bound(&mut sort), &recent)
              .thumbnails(&thumbs, &source)
              .links(&links[..])
              .home_layout(Label::from(crate::native_menu::APP_NAME), &footer[..])
--            .max_recent(HOME_RECENT)
+-            .max_recent(cap.max(1))
 +            .max_recent(recent_cap)
              .card_zoom(HOME_CARD_ZOOM)
+             // The list is a table of Name, Type, Recent and Size; a card shows its extension as a badge (#19553).
+             .recent_rows(RecentRows::Columns)
+             .recent_type_badges()
+             .now(chrono::Utc::now().timestamp())
 -            .drop_hint(Label::from(tl!("Drop an image or PSD anywhere to open it.")))
 +            .picture_aspect(3, 4)
 +            .templates(&templates)
@@ -121,7 +125,7 @@ index 936d56f59..e2015e9e9 100644
              .show(ui)
              .actions
      };
-@@ -47,6 +52,10 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -50,6 +55,10 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
              reveal(app, path);
              continue;
          }
@@ -133,7 +137,7 @@ index 936d56f59..e2015e9e9 100644
              continue;
          }
 diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
-index 58939b796..d6582ea03 100644
+index 96f5227701..e7228edec0 100644
 --- a/crates/ui-egui/src/canvas/start_screen/tests.rs
 +++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
 @@ -6,7 +6,7 @@ use egui_kittest::kittest::Queryable;
@@ -159,7 +163,7 @@ index 58939b796..d6582ea03 100644
          assert!(link.right() <= title.left(), "{label} {link:?} must be left of the title {title:?}");
      }
      assert!(rect(&h, "Home").bottom() <= rect(&h, "Learn").top(), "Learn follows Home");
-@@ -67,3 +67,19 @@ fn recent_cards_keep_one_size_in_a_wider_window() {
+@@ -68,3 +68,19 @@ fn recent_cards_keep_one_size_in_a_wider_window() {
      assert!((narrow - wide).abs() < 1.0, "a card is {narrow} points wide at 1100 and {wide} at 1600");
      assert!(wide < 300.0, "a card is a card, not a share of the row: {wide}");
  }
@@ -180,7 +184,7 @@ index 58939b796..d6582ea03 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/home_auto_show_pref_tests.rs b/crates/ui-egui/src/home_auto_show_pref_tests.rs
-index 9c84ac671..4ae7e298e 100644
+index ad81686049..eb2089b21a 100644
 --- a/crates/ui-egui/src/home_auto_show_pref_tests.rs
 +++ b/crates/ui-egui/src/home_auto_show_pref_tests.rs
 @@ -30,7 +30,7 @@ fn pref(h: &mut H, value: bool) {
@@ -193,7 +197,7 @@ index 9c84ac671..4ae7e298e 100644
  
  fn click_home(h: &mut H) {
 diff --git a/crates/ui-egui/src/home_chrome_tests.rs b/crates/ui-egui/src/home_chrome_tests.rs
-index 1464f4917..2b098131f 100644
+index 1464f4917d..2b098131fa 100644
 --- a/crates/ui-egui/src/home_chrome_tests.rs
 +++ b/crates/ui-egui/src/home_chrome_tests.rs
 @@ -34,9 +34,11 @@ fn chrome_shown(h: &Harness<'static, Box<PhotocraftApp>>, when: &str) -> bool {
@@ -210,11 +214,33 @@ index 1464f4917..2b098131f 100644
  }
  
  /// The options bar and the status bar: a widget of each ("Auto-Select:" of the Move tool's options,
+diff --git a/crates/ui-egui/src/home_recent_count_tests.rs b/crates/ui-egui/src/home_recent_count_tests.rs
+index 7478faaf0e..d10c43ae54 100644
+--- a/crates/ui-egui/src/home_recent_count_tests.rs
++++ b/crates/ui-egui/src/home_recent_count_tests.rs
+@@ -114,14 +114,14 @@ fn home_restats_every_recent_file_after_a_focus_gain() {
+     assert_eq!(h.state().0.thumbnail_cache.lock().unwrap().stale_since_focus(), 0, "later passes stat the rest after the focus gain");
+ }
+ 
+-/// With Recent File List Contains at 0, Home lists no files but keeps the drop card, as with Show
++/// With Recent File List Contains at 0, Home lists no files but keeps the open card, as with Show
+ /// Home Recent Files off.
+ #[test]
+-fn home_keeps_the_drop_card_with_a_recent_file_count_of_zero() {
++fn home_keeps_the_open_card_with_a_recent_file_count_of_zero() {
+     let mut h = home();
+     h.state_mut().0.run("prefs.set", serde_json::json!({"values": {"fileHandling.recentFileCount": 0}})).unwrap();
+     h.state_mut().0.sync_recent();
+     h.run_steps(3);
+     assert_eq!(listed(&h), 0, "no files are listed");
+-    assert!(h.query_by_label_contains("Drop an image or PSD anywhere to open it.").is_some(), "the drop card stays");
++    assert!(h.query_by_label_contains("Select an image or PSD file").is_some(), "the open card stays");
+ }
 diff --git a/crates/ui-egui/src/home_recent_ui.rs b/crates/ui-egui/src/home_recent_ui.rs
-index b927b3adb..1255c4849 100644
+index fd5e547ff2..b23037d7a2 100644
 --- a/crates/ui-egui/src/home_recent_ui.rs
 +++ b/crates/ui-egui/src/home_recent_ui.rs
-@@ -167,7 +167,9 @@ impl RecentThumbs<'_> {
+@@ -247,7 +247,9 @@ impl RecentThumbs<'_> {
  
  impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
      fn revision(&self, key: &ThumbKey, _request: &ThumbRequest) -> Revision {
@@ -224,8 +250,8 @@ index b927b3adb..1255c4849 100644
 +        }
          let ThumbKey::Recent(path) = key else { return Revision::new(0) };
          let path = path.to_string_lossy();
-         let mut cache = lock(self.cache);
-@@ -182,6 +184,9 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
+         let mut guard = lock(self.cache);
+@@ -262,6 +264,9 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
      }
  
      fn render(&self, key: &ThumbKey, request: &ThumbRequest) -> ThumbRender {
@@ -237,10 +263,10 @@ index b927b3adb..1255c4849 100644
          if let Some(st) = self.open_doc(&path) {
 diff --git a/crates/ui-egui/src/home_samples.rs b/crates/ui-egui/src/home_samples.rs
 new file mode 100644
-index 000000000..bd7f58fbd
+index 0000000000..d2d5d9f0ca
 --- /dev/null
 +++ b/crates/ui-egui/src/home_samples.rs
-@@ -0,0 +1,400 @@
+@@ -0,0 +1,401 @@
 +//! Bundled Home-screen sample documents: the start screen's first card opens a file, the rest
 +//! fetch a same-origin sample PSD and open it through the web shell's inbox.
 +//!
@@ -528,6 +554,7 @@ index 000000000..bd7f58fbd
 +    }
 +}
 +
++#[allow(clippy::too_many_arguments)]
 +fn fill_triangle(c: &mut Raster, x1: i32, y1: i32, x2: i32, y2: i32, x3: i32, y3: i32, color: [u8; 3]) {
 +    let min_x = x1.min(x2).min(x3);
 +    let max_x = x1.max(x2).max(x3);
@@ -563,7 +590,7 @@ index 000000000..bd7f58fbd
 +    }
 +
 +    fn fill(&mut self, color: [u8; 3]) {
-+        for px in self.px.chunks_exact_mut(4) {
++        for px in self.px.as_chunks_mut::<4>().0 {
 +            px[0] = color[0];
 +            px[1] = color[1];
 +            px[2] = color[2];
@@ -642,7 +669,7 @@ index 000000000..bd7f58fbd
 +    }
 +}
 diff --git a/crates/ui-egui/src/home_screen_escape_no_document_tests.rs b/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
-index 7c96247f2..a23c8983e 100644
+index 7c96247f28..a23c8983e2 100644
 --- a/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
 +++ b/crates/ui-egui/src/home_screen_escape_no_document_tests.rs
 @@ -47,7 +47,7 @@ fn assert_empty_workspace(h: &mut H) {
@@ -655,10 +682,10 @@ index 7c96247f2..a23c8983e 100644
  
  #[test]
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 34eef5975..0d4ebf4dd 100644
+index 104339e432..2632946678 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -44,6 +44,7 @@ mod gpu_tests {
+@@ -46,6 +46,7 @@ mod gpu_tests {
  }
  mod history_keys;
  pub mod home_recent_ui;

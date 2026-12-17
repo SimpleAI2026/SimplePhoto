@@ -1,5 +1,5 @@
 diff --git a/apps/photocraft-web/index.html b/apps/photocraft-web/index.html
-index a608d4b66..92fa76123 100644
+index a608d4b665..92fa76123e 100644
 --- a/apps/photocraft-web/index.html
 +++ b/apps/photocraft-web/index.html
 @@ -3,7 +3,7 @@
@@ -32,10 +32,10 @@ index a608d4b66..92fa76123 100644
      <p id="photocraft_stopped_detail"></p>
    </div>
 diff --git a/crates/engine-core/src/shell_commands.rs b/crates/engine-core/src/shell_commands.rs
-index e001fbf38..e927fb981 100644
+index 31c4fbfed8..53473dae54 100644
 --- a/crates/engine-core/src/shell_commands.rs
 +++ b/crates/engine-core/src/shell_commands.rs
-@@ -82,14 +82,12 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+@@ -87,14 +87,12 @@ pub const SHELL_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
      ("window.nextDocument", "Next Document", &[], Some("Ctrl+Tab")),
      ("window.previousDocument", "Previous Document", &[], Some("Ctrl+Shift+Tab")),
      ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),
@@ -54,10 +54,10 @@ index e001fbf38..e927fb981 100644
  
  /// The tools, in toolbar order: shortcut id (`tools.select.<tool>`), Photoshop's name for it
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index 3fbf4973f..936d56f59 100644
+index a9ae1bc3c4..b0b207d5b6 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -25,7 +25,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+@@ -24,7 +24,7 @@ pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      let thumbs = crate::home_recent_ui::thumbnails(&ctx);
      // The source reads the app, so the page binds copies of the view and the sort and they are written back after.
      let (mut view, mut sort) = (app.ui.chrome.home_recent_view, app.ui.chrome.home_recent_sort);
@@ -66,7 +66,7 @@ index 3fbf4973f..936d56f59 100644
      let footer = footer_links();
      let actions = {
          let source = crate::home_recent_ui::source(app, &ctx);
-@@ -78,19 +78,17 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
+@@ -81,19 +81,17 @@ fn reveal(app: &mut PhotocraftApp, path: &std::path::Path) {
  
  /// The navigation of the Home rail: Home (the page shown, so selected), which leaves Home for the open documents, then
  /// Learn.
@@ -91,7 +91,7 @@ index 3fbf4973f..936d56f59 100644
      ]
  }
 diff --git a/crates/ui-egui/src/canvas/start_screen/tests.rs b/crates/ui-egui/src/canvas/start_screen/tests.rs
-index eeeb9ef77..58939b796 100644
+index 401853dc57..96f5227701 100644
 --- a/crates/ui-egui/src/canvas/start_screen/tests.rs
 +++ b/crates/ui-egui/src/canvas/start_screen/tests.rs
 @@ -1,5 +1,5 @@
@@ -121,7 +121,7 @@ index eeeb9ef77..58939b796 100644
      }
      assert!(title.bottom() <= hint.top(), "the title is above the page");
 diff --git a/crates/ui-egui/src/dialogs/credits.rs b/crates/ui-egui/src/dialogs/credits.rs
-index d3518b9f3..8a6b99cf1 100644
+index d3518b9f33..8a6b99cf1f 100644
 --- a/crates/ui-egui/src/dialogs/credits.rs
 +++ b/crates/ui-egui/src/dialogs/credits.rs
 @@ -85,17 +85,15 @@ pub fn about_info(_app: &PhotocraftApp) -> AboutInfo {
@@ -174,11 +174,75 @@ index d3518b9f3..8a6b99cf1 100644
      }
  
      #[test]
+diff --git a/crates/ui-egui/src/file_info_copyright_title_tests.rs b/crates/ui-egui/src/file_info_copyright_title_tests.rs
+index 9076ad2df5..f90c7f96d2 100644
+--- a/crates/ui-egui/src/file_info_copyright_title_tests.rs
++++ b/crates/ui-egui/src/file_info_copyright_title_tests.rs
+@@ -58,23 +58,23 @@ fn undo_and_redo_take_the_prefix_with_them() {
+ fn the_main_window_title_has_the_prefix() {
+     let window = crate::panels::window_title;
+     let mut app = app();
+-    assert_eq!(window(&app), "oracle \u{2014} PhotoCraft");
++    assert_eq!(window(&app), "oracle \u{2014} SimplePhoto");
+     status(&mut app, "copyrighted");
+-    assert_eq!(window(&app), "*\u{a9} oracle \u{2014} PhotoCraft");
++    assert_eq!(window(&app), "*\u{a9} oracle \u{2014} SimplePhoto");
+     assert_eq!(crate::panels::title_bar::title_text(&app), "\u{a9} oracle  \u{2022}", "the app-drawn title bar has it too");
+     // With the file name hidden the prefix stays, before the app name that stands in for it.
+     app.session.prefs.edit(|p| p.interface.show_file_name_in_title = false);
+-    assert_eq!(window(&app), "*\u{a9} PhotoCraft");
+-    assert_eq!(crate::panels::title_bar::title_text(&app), "\u{a9} PhotoCraft  \u{2022}");
++    assert_eq!(window(&app), "*\u{a9} SimplePhoto");
++    assert_eq!(crate::panels::title_bar::title_text(&app), "\u{a9} SimplePhoto  \u{2022}");
+     for s in ["publicDomain", "unknown"] {
+         status(&mut app, s);
+-        assert_eq!(window(&app), "*PhotoCraft", "{s}");
+-        assert_eq!(crate::panels::title_bar::title_text(&app), "PhotoCraft  \u{2022}", "{s}");
++        assert_eq!(window(&app), "*SimplePhoto", "{s}");
++        assert_eq!(crate::panels::title_bar::title_text(&app), "SimplePhoto  \u{2022}", "{s}");
+     }
+     app.session.prefs.edit(|p| p.interface.show_file_name_in_title = true);
+     for s in ["publicDomain", "copyrighted", "unknown"] {
+         status(&mut app, s);
+-        let want = if s == "copyrighted" { "*\u{a9} oracle \u{2014} PhotoCraft" } else { "*oracle \u{2014} PhotoCraft" };
++        let want = if s == "copyrighted" { "*\u{a9} oracle \u{2014} SimplePhoto" } else { "*oracle \u{2014} SimplePhoto" };
+         assert_eq!(window(&app), want, "{s}");
+     }
+     // An XMP packet with Marked False, or none at all: no prefix.
+@@ -82,7 +82,7 @@ fn the_main_window_title_has_the_prefix() {
+     for packet in [Some(xmp), None] {
+         let mut app = self::app();
+         std::sync::Arc::make_mut(app.session.active_mut().unwrap().doc_mut()).metadata.xmp = packet.map(Into::into);
+-        assert_eq!(window(&app), "oracle \u{2014} PhotoCraft", "{packet:?}");
++        assert_eq!(window(&app), "oracle \u{2014} SimplePhoto", "{packet:?}");
+     }
+ }
+ 
+@@ -93,15 +93,15 @@ fn undo_and_redo_take_the_main_window_title_prefix_with_them() {
+     status(&mut app, "copyrighted");
+     assert!(window(&app).contains("\u{a9} oracle"), "{}", window(&app));
+     assert!(app.session.undo());
+-    assert_eq!(window(&app).trim_start_matches('*'), "oracle \u{2014} PhotoCraft");
++    assert_eq!(window(&app).trim_start_matches('*'), "oracle \u{2014} SimplePhoto");
+     assert!(app.session.redo());
+-    assert_eq!(window(&app).trim_start_matches('*'), "\u{a9} oracle \u{2014} PhotoCraft");
++    assert_eq!(window(&app).trim_start_matches('*'), "\u{a9} oracle \u{2014} SimplePhoto");
+     // The same with the file name hidden.
+     app.session.prefs.edit(|p| p.interface.show_file_name_in_title = false);
+     assert!(app.session.undo());
+-    assert_eq!(window(&app).trim_start_matches('*'), "PhotoCraft");
++    assert_eq!(window(&app).trim_start_matches('*'), "SimplePhoto");
+     assert!(app.session.redo());
+-    assert_eq!(window(&app).trim_start_matches('*'), "\u{a9} PhotoCraft");
++    assert_eq!(window(&app).trim_start_matches('*'), "\u{a9} SimplePhoto");
+ }
+ 
+ #[test]
 diff --git a/crates/ui-egui/src/links.rs b/crates/ui-egui/src/links.rs
-index fd16d2d0f..2698ac6b7 100644
+index 35de81075f..0f335d45bc 100644
 --- a/crates/ui-egui/src/links.rs
 +++ b/crates/ui-egui/src/links.rs
-@@ -1,21 +1,29 @@
+@@ -1,24 +1,32 @@
  //! Community and project links: the Help menu, the About dialog, the start screen and the title
 -//! bar all open these. URLs follow the crafting-app pattern (`getartcraft.com/apps/<app>`,
 -//! `github.com/storytold/<app>`).
@@ -194,6 +258,9 @@ index fd16d2d0f..2698ac6b7 100644
 -pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
 -pub const GITHUB: &str = "https://github.com/storytold/photocraft";
 -pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+ /// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
+ /// Classic gradient's Smart Object alert opens with Learn More (#12584).
+ pub const SMART_OBJECT_HELP: &str = "https://getartcraft.com/docs/photocraft/guides/paint-on-a-smart-object";
 +pub const APP_PAGE: &str = "https://github.com/SimpleAI2026/SimplePhoto";
 +/// Bundled curriculum, relative to the editor page (`chrome-extension://<id>/editor/…`
 +/// → `chrome-extension://<id>/tutorials/index.html`). `open` leaves relative URLs as-is so
@@ -217,7 +284,7 @@ index fd16d2d0f..2698ac6b7 100644
  
  pub fn url_for(id: &str) -> Option<&'static str> {
      static URLS: std::sync::OnceLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::OnceLock::new();
-@@ -48,7 +56,7 @@ mod tests {
+@@ -60,7 +68,7 @@ mod tests {
  
      #[test]
      fn links_open_through_the_platform_service() {
@@ -226,7 +293,7 @@ index fd16d2d0f..2698ac6b7 100644
          // They route through the `open_url` service rather than the unreliable `ctx.open_url`.
          use std::sync::{Arc, Mutex};
          let opened: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
-@@ -67,8 +75,8 @@ mod tests {
+@@ -79,8 +87,8 @@ mod tests {
              crate::menus::invoke(&mut app, &ctx, id, json!({})).unwrap();
              assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(*url), "{id}");
          }
@@ -239,23 +306,23 @@ index fd16d2d0f..2698ac6b7 100644
      }
  }
 diff --git a/crates/ui-egui/src/menus/native_menu.rs b/crates/ui-egui/src/menus/native_menu.rs
-index fa2cadca3..d9b77fe0a 100644
+index 5d840fbd7d..6d0013c812 100644
 --- a/crates/ui-egui/src/menus/native_menu.rs
 +++ b/crates/ui-egui/src/menus/native_menu.rs
-@@ -18,7 +18,7 @@ use crate::PhotocraftApp;
+@@ -19,7 +19,7 @@ use crate::i18n::{Lang, language_scope, tr};
  use crate::menus::items;
  
  /// The name the app menu, About, Hide and Quit show.
 -pub const APP_NAME: &str = "PhotoCraft";
 +pub const APP_NAME: &str = "SimplePhoto";
  
- /// [`items::model`]'s menus laid out as a Mac menu bar, in the UI language.
- ///
+ /// The Mac menu layout in the saved interface language.
+ #[cfg(any(target_os = "macos", test))]
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
-index 35261c73f..be8e3b2ab 100644
+index 83fdb9c868..c3223d4598 100644
 --- a/crates/ui-egui/src/os_window.rs
 +++ b/crates/ui-egui/src/os_window.rs
-@@ -43,7 +43,7 @@ pub fn app_id() -> &'static str {
+@@ -63,7 +63,7 @@ pub fn app_id() -> &'static str {
  
  pub const fn name_for(identity: LaunchIdentity) -> &'static str {
      match identity {
